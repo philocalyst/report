@@ -2,6 +2,10 @@ use std::path::Path;
 use std::path::PathBuf;
 use subparse::{get_subtitle_format, parse_str};
 
+use std::fs;
+
+use markdown::{ParseOptions, to_mdast};
+
 /// This function reads the content of a file to a `String`.
 fn read_file(path: &Path) -> String {
     use std::io::Read;
@@ -22,6 +26,44 @@ fn main() {
     let path = PathBuf::from(
         "/home/miles/Downloads/SUBDL.com__bee.movie1160627/Bee.Movie.2007.1080p.BluRay.H264.AAC-RARBG.srt",
     );
+
+    let questions_path = PathBuf::from("../questions.md");
+
+    let question_content = read_file(&questions_path);
+
+    let questions = to_mdast(&question_content, &ParseOptions::default()).unwrap();
+
+    let focus = questions.children().unwrap();
+
+    for node in focus {
+        match node {
+            markdown::mdast::Node::Heading(heading) => {
+                println!("{:?}", heading);
+            }
+            markdown::mdast::Node::List(list_head) => {
+                for child in list_head.children.clone() {
+                    println!("{:#?}", child);
+                    match child {
+                        markdown::mdast::Node::Paragraph(pargraph) {
+                        for children in child.children().clone() {
+                        
+                        match children {
+                    
+                        markdown::mdast::Node::Strong(strong) => {
+                            println!("{:#?}", strong);
+                        }
+                        _ => {}
+                        }
+                        }
+                    _ => {}
+                    }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
     let file_content: String = read_file(&path); // your own load routine
 
     let trigger_word = "bee";
@@ -41,7 +83,7 @@ fn main() {
                     line,
                     start_time: entry.timespan.start.secs(),
                 };
-                println!("{:?}", test);
+                // println!("{:?}", test);
             }
         }
     }
