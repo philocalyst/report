@@ -11,6 +11,12 @@ fn read_file(path: &Path) -> String {
     s
 }
 
+#[derive(Debug)]
+struct Interest {
+    line: String,
+    start_time: i64,
+}
+
 fn main() {
     // your setup goes here
     let path = PathBuf::from(
@@ -31,7 +37,11 @@ fn main() {
     for entry in subtitle_entries {
         if let Some(line) = entry.line {
             if line.contains(trigger_word) {
-                println!("{:?},{:?}", line, entry.timespan);
+                let test = Interest {
+                    line,
+                    start_time: entry.timespan.start.secs(),
+                };
+                println!("{:?}", test);
             }
         }
     }
