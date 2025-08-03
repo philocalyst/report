@@ -65,7 +65,9 @@ fn main() {
                     sections.push(find_text(&h.children).unwrap().value.clone());
                 }
                 markdown::mdast::Node::List(list) => {
-                    questions.push(find_text(&list.children).unwrap().value.clone());
+                    for item in list.children.clone() {
+                        questions.push(find_text(&item.children().unwrap()).unwrap().value.clone());
+                    }
                 }
                 _ => {}
             }
