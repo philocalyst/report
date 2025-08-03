@@ -4,7 +4,28 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use markdown::{ParseOptions, to_mdast};
+/// Recursively walk `nodes` and return the first Text node found.
+fn find_text<'a>(nodes: &'a [Node]) -> Option<&'a Text> {
+    for node in nodes {
+        // 1) If this node *is* a Text, return it
+        if let Node::Text(text) = node {
+            return Some(text);
+        }
+        // 2) Otherwise recurse into its children (if any)
+        if let Some(children) = node.children() {
+            if let Some(txt) = find_text(children) {
+                return Some(txt);
+            }
+        }
+    }
+    None
+}
+
+use markdown::{
+    ParseOptions,
+    mdast::{Node, Text},
+    to_mdast,
+};
 use subparse::{get_subtitle_format, parse_str};
 
 /// This function reads the content of a file to a `String`.
@@ -32,27 +53,19 @@ fn main() {
     let mdast =
         to_mdast(&question_content, &ParseOptions::default()).expect("markdown parsing failed");
 
+    let mut sections = Vec::new();
+
+    let mut questions = Vec::new();
+
     if let Some(root_children) = mdast.children() {
         for node in root_children {
+            println!("{:?}", node);
             match node {
                 markdown::mdast::Node::Heading(h) => {
-                    println!("Found heading: {:?}", h);
+                    sections.push(find_text(&h.children).unwrap().value.clone());
                 }
                 markdown::mdast::Node::List(list) => {
-                    for item in &list.children {
-                        // Each child here is a ListItem
-                        if let markdown::mdast::Node::ListItem(li) = item {
-                            for block in &li.children {
-                                if let markdown::mdast::Node::Paragraph(p) = block {
-                                    for inline in &p.children {
-                                        if let markdown::mdast::Node::Strong(s) = inline {
-                                            println!("  bold text: {:#?}", s);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    questions.push(find_text(&list.children).unwrap().value.clone());
                 }
                 _ => {}
             }
@@ -82,6 +95,5 @@ fn main() {
     }
 
     let out_bytes = subtitle_file.to_data().expect("failed to serialize");
-    let out_str = String::from_utf8(out_bytes).expect("utf-8 conversion error");
-    // println!("{}", out_str);
+    println!("{:#?}{:#?}", questions, sections);
 }
