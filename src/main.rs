@@ -4,6 +4,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
+struct TriggerContent {
+    context: Option<String>, // The context or nuance (if any) behind the instance
+    interval: Range<u64>,    // The time within the film/episode where this happens
+}
+
 /// Recursively walk `nodes` and return the first Text node found.
 fn find_text<'a>(nodes: &'a [Node]) -> Option<&'a Text> {
     for node in nodes {
