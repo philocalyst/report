@@ -1,6 +1,7 @@
 use std::{
     fs::File,
     io::Read,
+    ops::Range,
     path::{Path, PathBuf},
 };
 
@@ -153,7 +154,14 @@ enum ContentWarning {
 
 struct TriggerContent {
     context: Option<String>, // The context or nuance (if any) behind the instance
-    interval: Range<u64>,    // The time within the film/episode where this happens
+    interval: Range<u64>,    // The time within the film/episode where this happens (in seconds)
+}
+
+#[derive(Debug)]
+struct WordContext {
+    context: Option<String>, // The context behind the usage
+    interval: Range<u64>,    // The time within the film/episode where this happens (in seconds)
+    speakers: Vec<String>,   // The person/character who vocalized the word
 }
 
 /// Recursively walk `nodes` and return the first Text node found.
@@ -163,6 +171,7 @@ fn find_text<'a>(nodes: &'a [Node]) -> Option<&'a Text> {
         if let Node::Text(text) = node {
             return Some(text);
         }
+
         // 2) Otherwise recurse into its children (if any)
         if let Some(children) = node.children() {
             if let Some(txt) = find_text(children) {
@@ -186,12 +195,6 @@ fn read_file(path: &Path) -> String {
     let mut s = String::new();
     file.read_to_string(&mut s).expect("failed to read file");
     s
-}
-
-#[derive(Debug)]
-struct Interest {
-    line: String,
-    start_time: i64,
 }
 
 fn main() {
@@ -239,9 +242,10 @@ fn main() {
     for entry in entries {
         if let Some(line) = entry.line {
             if line.contains(trigger_word) {
-                let interest = Interest {
-                    line,
-                    start_time: entry.timespan.start.secs(),
+                let interest = WordContext {
+                    context: Some(line),
+                    interval: entry.timespan.start.secs() as u64..entry.timespan.end.secs() as u64,
+                    speakers: Vec::new(),
                 };
                 println!("Triggered: {:?}", interest);
             }
