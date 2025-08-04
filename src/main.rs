@@ -85,7 +85,6 @@ enum ContentWarning {
     SomeoneDies(TriggerContent),
     NonHumanCharacterDies(TriggerContent),
     DisabledActorAbleBodied(TriggerContent),
-    RSlurUsed(TriggerContent),
     Overdose(TriggerContent),
     ParentDies(TriggerContent),
     Cheating(TriggerContent),
