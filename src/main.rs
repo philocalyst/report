@@ -164,64 +164,60 @@ struct WordContext {
     speakers: Vec<String>,   // The person/character who vocalized the word
 }
 
-/// Recursively walk `nodes` and return the first Text node found.
-fn find_text<'a>(nodes: &'a [Node]) -> Option<&'a Text> {
+use markdown::{ParseOptions, mdast::Node, mdast::Text, to_mdast};
+use subparse::{get_subtitle_format, parse_str};
+
+/// Recursively walks through markdown nodes and returns the first Text node found.
+fn find_text(nodes: &[Node]) -> Option<&Text> {
     for node in nodes {
-        // 1) If this node *is* a Text, return it
+        // If this node is a Text node, return it
         if let Node::Text(text) = node {
             return Some(text);
         }
 
-        // 2) Otherwise recurse into its children (if any)
+        // Otherwise, recurse into its children (if any)
         if let Some(children) = node.children() {
-            if let Some(txt) = find_text(children) {
-                return Some(txt);
+            if let Some(text) = find_text(children) {
+                return Some(text);
             }
         }
     }
     None
 }
 
-use markdown::{
-    ParseOptions,
-    mdast::{Node, Text},
-    to_mdast,
-};
-use subparse::{get_subtitle_format, parse_str};
-
-/// This function reads the content of a file to a `String`.
-fn read_file(path: &Path) -> String {
-    let mut file = File::open(path).expect("failed to open file");
-    let mut s = String::new();
-    file.read_to_string(&mut s).expect("failed to read file");
-    s
+/// Reads the entire content of a file into a String.
+fn read_file(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
+    let mut file = File::open(path)?;
+    let mut content = String::new();
+    file.read_to_string(&mut content)?;
+    Ok(content)
 }
 
-fn main() {
-    // Paths to your files
-    let subs_path = PathBuf::from(
-        "/home/miles/Downloads/SUBDL.com__bee.movie1160627/Bee.Movie.2007.1080p.BluRay.H264.AAC-RARBG.srt",
-    );
-    let questions_path = PathBuf::from("../questions.md");
-
-    let question_content = read_file(&questions_path);
-    let mdast =
-        to_mdast(&question_content, &ParseOptions::default()).expect("markdown parsing failed");
-
+/// Extracts sections (headings) and questions (list items) from markdown content.
+fn parse_markdown_content(
+    content: &str,
+) -> Result<(Vec<String>, Vec<String>), Box<dyn std::error::Error>> {
+    let mdast = to_mdast(content, &ParseOptions::default()).unwrap();
     let mut sections = Vec::new();
-
     let mut questions = Vec::new();
 
     if let Some(root_children) = mdast.children() {
         for node in root_children {
             println!("{:?}", node);
+
             match node {
-                markdown::mdast::Node::Heading(h) => {
-                    sections.push(find_text(&h.children).unwrap().value.clone());
+                Node::Heading(heading) => {
+                    if let Some(text) = find_text(&heading.children) {
+                        sections.push(text.value.clone());
+                    }
                 }
-                markdown::mdast::Node::List(list) => {
-                    for item in list.children.clone() {
-                        questions.push(find_text(&item.children().unwrap()).unwrap().value.clone());
+                Node::List(list) => {
+                    for item in &list.children {
+                        if let Some(children) = item.children() {
+                            if let Some(text) = find_text(children) {
+                                questions.push(text.value.clone());
+                            }
+                        }
                     }
                 }
                 _ => {}
@@ -229,29 +225,67 @@ fn main() {
         }
     }
 
-    let file_content = read_file(&subs_path);
-    let trigger_word = "bee";
+    Ok((sections, questions))
+}
 
-    let fmt = get_subtitle_format(subs_path.extension(), file_content.as_bytes())
-        .expect("unknown subtitle format");
-    let mut subtitle_file = parse_str(fmt, &file_content, 25.0).expect("subtitle parser error");
+/// Searches for lines containing the trigger word in subtitle entries.
+fn find_matching_subtitle_lines(
+    file_path: &Path,
+    trigger_word: &str,
+) -> Result<Vec<WordContext>, Box<dyn std::error::Error>> {
+    let file_content = read_file(file_path)?;
+    let format = get_subtitle_format(file_path.extension(), file_content.as_bytes()).unwrap();
+    let mut subtitle_file = parse_str(format, &file_content, 25.0).unwrap();
 
-    let entries = subtitle_file
-        .get_subtitle_entries()
-        .expect("unexpected error getting entries");
+    let entries = subtitle_file.get_subtitle_entries().unwrap();
+    let mut matches = Vec::new();
+
     for entry in entries {
         if let Some(line) = entry.line {
             if line.contains(trigger_word) {
-                let interest = WordContext {
+                let word_context = WordContext {
                     context: Some(line),
                     interval: entry.timespan.start.secs() as u64..entry.timespan.end.secs() as u64,
                     speakers: Vec::new(),
                 };
-                println!("Triggered: {:?}", interest);
+                println!("Triggered: {:?}", word_context);
+                matches.push(word_context);
             }
         }
     }
 
-    let out_bytes = subtitle_file.to_data().expect("failed to serialize");
+    Ok(matches)
+}
+
+/// Main processing function that orchestrates the workflow.
+fn process_files(
+    subtitle_path: &Path,
+    questions_path: &Path,
+    trigger_word: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    // Parse markdown content
+    let question_content = read_file(questions_path)?;
+    let (sections, questions) = parse_markdown_content(&question_content)?;
+
+    // Find matching subtitle lines
+    let _matches = find_matching_subtitle_lines(subtitle_path, trigger_word)?;
+
+    // Output results (replicating original behavior)
     println!("{:#?}{:#?}", questions, sections);
+
+    Ok(())
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Configuration
+    let subtitle_path = PathBuf::from(
+        "/home/miles/Downloads/SUBDL.com__bee.movie1160627/Bee.Movie.2007.1080p.BluRay.H264.AAC-RARBG.srt",
+    );
+    let questions_path = PathBuf::from("../questions.md");
+    let trigger_word = "bee";
+
+    // Process files
+    process_files(&subtitle_path, &questions_path, trigger_word)?;
+
+    Ok(())
 }
