@@ -368,32 +368,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let (headings, questions) = parse_markdown_content(markdown)?;
 
-    let response_schema = json!({
-        "type": "ARRAY",
-        "items": {
-            "type": "OBJECT",
-            "properties": {
-                "trigger": {
-                    "type": "STRING",
-                    "enum": questions
-                },
-                "context": {
-                    "type": "STRING",
-                    "description": "Context or nuance behind the trigger instance"
-                },
-                "answer": {
-                    "type": "STRING",
-                    "enum": ["Yes", "No"]
-                },
-                "certainty": {
-                    "type": "NUMBER",
-                    "description": "Confidence level between 0.0 and 1.0"
-                }
-            },
-            "required": ["trigger", "answer", "certainty"],
-            "propertyOrdering": ["trigger", "context", "answer", "certainty"]
-        }
-    });
 
     // // Configuration
     // let subtitle_path = PathBuf::from(
