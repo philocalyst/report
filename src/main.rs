@@ -1,3 +1,5 @@
+use gemini_rs;
+
 use std::{
     fs::File,
     io::Read,
@@ -152,9 +154,14 @@ enum ContentWarning {
     GunViolence(TriggerContent),
 }
 
+enum Answer {
+    Yes,
+    No,
+}
+
 struct TriggerContent {
     context: Option<String>, // The context or nuance (if any) behind the instance
-    interval: Range<u64>,    // The time within the film/episode where this happens (in seconds)
+    answer: (Answer, f32),   // Yes or No + associated certainity
 }
 
 #[derive(Debug)]
