@@ -284,6 +284,80 @@ fn process_files(
     Ok(())
 }
 
+fn build_schema(questions: Vec<String>) -> Schema {
+    // Build the object properties
+    let mut properties = BTreeMap::new();
+
+    // trigger property
+    properties.insert(
+        "trigger".to_string(),
+        Schema {
+            schema_type: Some(Type::String),
+            enum_values: Some(questions),
+            description: Some("The type of content warning".to_string()),
+            ..Default::default()
+        },
+    );
+
+    // context property
+    properties.insert(
+        "context".to_string(),
+        Schema {
+            schema_type: Some(Type::String),
+            description: Some("Context or nuance behind the trigger instance".to_string()),
+            nullable: Some(true),
+            ..Default::default()
+        },
+    );
+
+    // answer property
+    properties.insert(
+        "answer".to_string(),
+        Schema {
+            schema_type: Some(Type::String),
+            enum_values: Some(vec!["Yes".to_string(), "No".to_string()]),
+            description: Some("Whether the trigger occurs".to_string()),
+            ..Default::default()
+        },
+    );
+
+    // certainty property
+    properties.insert(
+        "certainty".to_string(),
+        Schema {
+            schema_type: Some(Type::Number),
+            description: Some("Confidence level between 0.0 and 1.0".to_string()),
+            ..Default::default()
+        },
+    );
+
+    // Build the object schema
+    let object_schema = Schema {
+        schema_type: Some(Type::Object),
+        properties: Some(properties),
+        required: Some(vec![
+            "trigger".to_string(),
+            "answer".to_string(),
+            "certainty".to_string(),
+        ]),
+        property_ordering: Some(vec![
+            "trigger".to_string(),
+            "context".to_string(),
+            "answer".to_string(),
+            "certainty".to_string(),
+        ]),
+        ..Default::default()
+    };
+
+    // Build the array schema
+    Schema {
+        schema_type: Some(Type::Array),
+        items: Some(Box::new(object_schema)),
+        description: Some("Array of content warning analyses".to_string()),
+        ..Default::default()
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
