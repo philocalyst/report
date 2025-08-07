@@ -380,6 +380,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         document_text.push_str(&page.text()?.all());
     }
 
+    client.config_mut().temperature = Some(0.0);
+    client.config_mut().response_mime_type = Some(String::from("application/json"));
+    client.config_mut().response_schema = Some(response_schema);
+
     // // Configuration
     // let subtitle_path = PathBuf::from(
     //     "/home/miles/Downloads/SUBDL.com__bee.movie1160627/Bee.Movie.2007.1080p.BluRay.H264.AAC-RARBG.srt",
