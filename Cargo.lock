@@ -1178,6 +1178,7 @@ dependencies = [
  "markdown",
  "serde_json",
  "subparse",
+ "tokio",
 ]
 
 [[package]]
