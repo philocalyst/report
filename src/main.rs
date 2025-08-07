@@ -1,4 +1,5 @@
-use gemini_rs;
+use gemini_rs::{self, Chat, Client};
+use serde_json::json;
 
 use std::{
     fs::File,
@@ -283,16 +284,52 @@ fn process_files(
     Ok(())
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Configuration
-    let subtitle_path = PathBuf::from(
-        "/home/miles/Downloads/SUBDL.com__bee.movie1160627/Bee.Movie.2007.1080p.BluRay.H264.AAC-RARBG.srt",
-    );
-    let questions_path = PathBuf::from("../questions.md");
-    let trigger_word = "bee";
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
 
-    // Process files
-    process_files(&subtitle_path, &questions_path, trigger_word)?;
+    let client = Client::new(api_key).chat("gemini-2.5-flash");
+
+    let markdown = include_str!("../questions.md");
+
+    let (headings, questions) = parse_markdown_content(markdown)?;
+
+    let response_schema = json!({
+        "type": "ARRAY",
+        "items": {
+            "type": "OBJECT",
+            "properties": {
+                "trigger": {
+                    "type": "STRING",
+                    "enum": questions
+                },
+                "context": {
+                    "type": "STRING",
+                    "description": "Context or nuance behind the trigger instance"
+                },
+                "answer": {
+                    "type": "STRING",
+                    "enum": ["Yes", "No"]
+                },
+                "certainty": {
+                    "type": "NUMBER",
+                    "description": "Confidence level between 0.0 and 1.0"
+                }
+            },
+            "required": ["trigger", "answer", "certainty"],
+            "propertyOrdering": ["trigger", "context", "answer", "certainty"]
+        }
+    });
+
+    // // Configuration
+    // let subtitle_path = PathBuf::from(
+    //     "/home/miles/Downloads/SUBDL.com__bee.movie1160627/Bee.Movie.2007.1080p.BluRay.H264.AAC-RARBG.srt",
+    // );
+    // let questions_path = PathBuf::from("../questions.md");
+    // let trigger_word = "bee";
+
+    // // Process files
+    // process_files(&subtitle_path, &questions_path, trigger_word)?;
 
     Ok(())
 }
