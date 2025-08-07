@@ -368,6 +368,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let (headings, questions) = parse_markdown_content(markdown)?;
 
+    let pdf = "/home/miles/yep/downloads/2-fast-2-furious-2003.pdf";
+
+    let pdfium = Pdfium::default();
+
+    let mut document_text: String = String::new();
+
+    // Load document
+    let doc = pdfium.load_pdf_from_file("input.pdf", None)?;
+    for (_, page) in doc.pages().iter().enumerate() {
+        document_text.push_str(&page.text()?.all());
+    }
 
     // // Configuration
     // let subtitle_path = PathBuf::from(
