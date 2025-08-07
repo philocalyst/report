@@ -362,7 +362,7 @@ fn build_schema(questions: Vec<String>) -> Schema {
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
 
-    let client = Client::new(api_key).chat("gemini-2.5-flash");
+    let mut client = Client::new(api_key).chat("gemini-2.5-flash");
 
     let markdown = include_str!("../questions.md");
 
@@ -379,6 +379,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     for (_, page) in doc.pages().iter().enumerate() {
         document_text.push_str(&page.text()?.all());
     }
+
+    let prompt = format!(
+        "Analyze this script for content warnings. For each ContentWarning type, determine if it occurs and provide context, regardless if the answer is No or not:\n\n{}\n\nReturn a JSON array with entries for each relevant warning found.",
+        document_text
+    );
+
+    let response_schema = build_schema(questions);
 
     client.config_mut().temperature = Some(0.0);
     client.config_mut().response_mime_type = Some(String::from("application/json"));
