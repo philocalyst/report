@@ -1,7 +1,12 @@
-use gemini_rs::{self, Chat, Client};
+use gemini_rs::{
+    self, Chat, Client,
+    types::{GenerationConfig, Schema, Type},
+};
+use pdfium_render::{self, prelude::Pdfium};
 use serde_json::json;
 
 use std::{
+    collections::BTreeMap,
     fs::File,
     io::Read,
     ops::Range,
