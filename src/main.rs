@@ -362,16 +362,43 @@ async fn query_for_triggers(
     Ok(client.send_message(prompt).await?)
 }
 
+struct Script {
+    report: gemini_rs::types::Part,
+    associated_subtitle: PathBuf,
+}
+
 const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 
-async fn run(source: TriggerSource, client: &mut Chat<Text>) {
-    let availble_scripts = list_files(Path::new(SCRIPT_DIRECTORY));
-    let prompt: String = format!(
+const LIMIT: u32 = 0;
+
+async fn run(source: TriggerSource, client: &mut Chat<Text>) -> Result<Vec<Script>, eyre::Error> {
+    let available_scripts = list_files(Path::new(SCRIPT_DIRECTORY))?;
+
+    let mut count = 0;
+    for script in available_scripts {
+        let document_text = extract_text(script)?;
+        let prompt: String = format!(
         "Analyze this script for content warnings. For each ContentWarning type, determine if it
 occurs and provide context, regardless if the answer is No or not:\n\n{}\n\nReturn a JSON
 array with entries for each relevant warning found.{}",
         document_text, source.global_prompt
     );
+
+        if count > LIMIT {
+            break;
+        }
+        count += 1;
+
+        let response = query_for_triggers(client, &prompt).await?;
+
+        let model_feedback = response.candidates[0].content.parts[0];
+
+        Script {
+            report: model_feedback,
+            associated_subtitle: todo!(),
+        }
+    }
+    Ok(())
 }
 
 #[tokio::main]
@@ -386,9 +413,7 @@ async fn main() -> Result<(), eyre::Error> {
 
     let response_schema = build_schema(source.questions.clone());
 
-    let client = configure_client(client, response_schema);
-
-    let output = query_for_triggers(&mut client, &prompt).await?;
+    configure_client(client, response_schema);
 
     // // Configuration
     // let subtitle_path = PathBuf::from(
