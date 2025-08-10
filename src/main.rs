@@ -335,6 +335,13 @@ fn build_schema(questions: Vec<String>) -> Schema {
     }
 }
 
+fn configure_client(client: Client, schema: Schema) -> Chat<Text> {
+    let mut chat = client.chat("gemini-2.5-flash");
+    chat.config_mut().temperature = Some(0.0);
+    chat.config_mut().response_mime_type = Some(String::from("application/json"));
+    chat.config_mut().response_schema = Some(schema);
+    chat
+}
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
@@ -366,9 +373,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("{:?}", source.questions.len());
 
-    client.config_mut().temperature = Some(0.0);
-    client.config_mut().response_mime_type = Some(String::from("application/json"));
-    client.config_mut().response_schema = Some(response_schema);
+    let client = configure_client(client, response_schema);
 
     let output = client.send_message(&prompt).await?;
 
