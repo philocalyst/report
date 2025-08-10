@@ -1,5 +1,8 @@
+### Prompt
+> Avoid unneeded detail in your answers. Example bad: "Monica Lewinsky is caught under Bill Clinton's desk in 1998." Example good: "A woman is discovered under the sitting presidents desk.". If you're describing a main character, you could say "the lead". The key is to provide the bear minimum amount of characterization. And the bare minimum from the perspective of someone who has never seen the content before. Understand that while spoilers of the provided script are unwelcome, should NEVER get in the way of providing accurate context for the trigger. Abstracting away details isn't necessairily in service of avoiding spoilers, but rather reducing noise in your outputted context. Because of that, you should NEVER remove a detail that is relevant to the trigger. For stylistic inspiration for how you should write these, refer to those seen on the Common Sense media reviews.
+
 ## Abandonment
-- **Does someone leave without saying goodbye?**  
+- **Does someone leave without saying goodbye?**
 - **Is an animal abandoned?**  
 - **Is a child abandoned by a parent?**  
 
