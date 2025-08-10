@@ -6,6 +6,12 @@ use pdfium_render::prelude::*;
 use regex::Regex;
 use serde_json::json;
 
+struct TriggerSource {
+    questions: Vec<String>,
+    sections: Vec<String>,
+    global_prompt: String,
+}
+
 use std::{
     collections::BTreeMap,
     fs::File,
@@ -235,13 +241,12 @@ fn find_matching_subtitle_lines(
     Ok(matches)
 }
 
-fn parse_questions(
-    content: &str,
-) -> Result<(Vec<String>, Vec<String>), Box<dyn std::error::Error>> {
+fn parse_questions(content: &str) -> Result<TriggerSource, Box<dyn std::error::Error>> {
     let list_regex = Regex::new(r"\*\*(?P<inner>.*?)\*\*")?;
 
     let mut headers = Vec::new();
     let mut questions = Vec::new();
+    let mut prompt: String = "".to_string();
 
     for line in content.lines() {
         if line.contains("##") {
@@ -252,9 +257,18 @@ fn parse_questions(
                 questions.push(caps["inner"].to_string());
             }
         }
+        if line.contains(">") {
+            prompt = line.replace(">", "");
+        }
     }
 
-    Ok((headers, questions))
+    let result = TriggerSource {
+        questions,
+        sections: headers,
+        global_prompt: prompt,
+    };
+
+    Ok(result)
 }
 
 /// Main processing function that orchestrates the workflow.
@@ -265,7 +279,7 @@ fn process_files(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Parse markdown content
     let question_content = read_file(questions_path)?;
-    let (sections, questions) = parse_questions(&question_content)?;
+    let source = parse_questions(&question_content)?;
 
     // Find matching subtitle lines
     let _matches = find_matching_subtitle_lines(subtitle_path, trigger_word)?;
@@ -358,7 +372,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let markdown = include_str!("../questions.md");
 
-    let (headings, questions) = parse_questions(markdown)?;
+    let source = parse_questions(markdown)?;
 
     let pdf = "/home/miles/yep/downloads/2-fast-2-furious-2003.pdf";
 
@@ -373,11 +387,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let prompt = format!(
-        "Analyze this script for content warnings. For each ContentWarning type, determine if it occurs and provide context, regardless if the answer is No or not:\n\n{}\n\nReturn a JSON array with entries for each relevant warning found.",
-        document_text
+        "Analyze this script for content warnings. For each ContentWarning type, determine if it occurs and provide context, regardless if the answer is No or not:\n\n{}\n\nReturn a JSON array with entries for each relevant warning found.{}",
+        document_text, source.global_prompt
     );
 
-    let response_schema = build_schema(questions);
+    let response_schema = build_schema(source.questions.clone());
+
+    println!("{:?}", source.questions.len());
 
     client.config_mut().temperature = Some(0.0);
     client.config_mut().response_mime_type = Some(String::from("application/json"));
