@@ -186,22 +186,14 @@ struct WordContext {
 
 use subparse::{get_subtitle_format, parse_str};
 
-/// Reads the entire content of a file into a String.
-fn read_file(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
-    let mut file = File::open(path)?;
-    let mut content = String::new();
-    file.read_to_string(&mut content)?;
-    Ok(content)
-}
-
 /// Searches for lines containing the trigger word in subtitle entries.
 fn find_matching_subtitle_lines(
     file_path: &Path,
     trigger_word: &str,
 ) -> Result<Vec<WordContext>, Box<dyn std::error::Error>> {
-    let file_content = read_file(file_path)?;
-    let format = get_subtitle_format(file_path.extension(), file_content.as_bytes()).unwrap();
-    let mut subtitle_file = parse_str(format, &file_content, 25.0).unwrap();
+    let file_content = fs::read(file_path)?;
+    let format = get_subtitle_format(file_path.extension(), &file_content).unwrap();
+    let mut subtitle_file = parse_str(format, str::from_utf8(&file_content)?, 25.0).unwrap();
 
     let entries = subtitle_file.get_subtitle_entries().unwrap();
     let mut matches = Vec::new();
@@ -222,6 +214,7 @@ fn find_matching_subtitle_lines(
     Ok(matches)
 }
 
+/// Take the questions.md file that is responsible for defining all of the questions
 fn parse_questions(content: &str) -> Result<TriggerSource, Box<dyn std::error::Error>> {
     let list_regex = Regex::new(r"\*\*(?P<inner>.*?)\*\*")?;
 
@@ -252,9 +245,6 @@ fn parse_questions(content: &str) -> Result<TriggerSource, Box<dyn std::error::E
     Ok(result)
 }
 
-/// Main processing function that orchestrates the workflow.
-fn process_files(
-    subtitle_path: &Path,
     questions_path: &Path,
     trigger_word: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
