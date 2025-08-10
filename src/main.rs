@@ -187,6 +187,19 @@ struct WordContext {
 
 use subparse::{get_subtitle_format, parse_str};
 
+/// Code to get all of the files in a directory as a pathbuf
+fn list_files(dir: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+    let mut files = Vec::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.is_file() {
+            files.push(path);
+        }
+    }
+    Ok(files)
+}
+
 /// Searches for lines containing the trigger word in subtitle entries.
 fn subtitle_hits(
     file_path: &Path,
