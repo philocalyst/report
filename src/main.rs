@@ -2,7 +2,8 @@ use gemini_rs::{
     self, Chat, Client,
     types::{GenerationConfig, Schema, Type},
 };
-use pdfium_render::{self, prelude::Pdfium};
+use pdfium_render::prelude::*;
+use regex::Regex;
 use serde_json::json;
 
 use std::{
@@ -264,13 +265,13 @@ fn process_files(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Parse markdown content
     let question_content = read_file(questions_path)?;
-    let (sections, questions) = parse_markdown_content(&question_content)?;
+    let (sections, questions) = parse_questions(&question_content)?;
 
     // Find matching subtitle lines
     let _matches = find_matching_subtitle_lines(subtitle_path, trigger_word)?;
 
-    // Output results (replicating original behavior)
-    println!("{:#?}{:#?}", questions, sections);
+    // // Output results (replicating original behavior)
+    // println!("{:#?}{:#?}", questions, sections);
 
     Ok(())
 }
@@ -357,7 +358,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let markdown = include_str!("../questions.md");
 
-    let (headings, questions) = parse_markdown_content(markdown)?;
+    let (headings, questions) = parse_questions(markdown)?;
 
     let pdf = "/home/miles/yep/downloads/2-fast-2-furious-2003.pdf";
 
@@ -366,7 +367,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut document_text: String = String::new();
 
     // Load document
-    let doc = pdfium.load_pdf_from_file("input.pdf", None)?;
+    let doc = pdfium.load_pdf_from_file(pdf, None)?;
     for (_, page) in doc.pages().iter().enumerate() {
         document_text.push_str(&page.text()?.all());
     }
@@ -381,6 +382,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     client.config_mut().temperature = Some(0.0);
     client.config_mut().response_mime_type = Some(String::from("application/json"));
     client.config_mut().response_schema = Some(response_schema);
+
+    let output = client.send_message(&prompt).await?;
+
+    println!("{}", output.to_string());
 
     // // Configuration
     // let subtitle_path = PathBuf::from(
