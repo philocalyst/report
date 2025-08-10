@@ -184,26 +184,7 @@ struct WordContext {
     speakers: Vec<String>,   // The person/character who vocalized the word
 }
 
-use markdown::{ParseOptions, mdast::Node, mdast::Text, to_mdast};
 use subparse::{get_subtitle_format, parse_str};
-
-/// Recursively walks through markdown nodes and returns the first Text node found.
-fn find_text(nodes: &[Node]) -> Option<&Text> {
-    for node in nodes {
-        // If this node is a Text node, return it
-        if let Node::Text(text) = node {
-            return Some(text);
-        }
-
-        // Otherwise, recurse into its children (if any)
-        if let Some(children) = node.children() {
-            if let Some(text) = find_text(children) {
-                return Some(text);
-            }
-        }
-    }
-    None
-}
 
 /// Reads the entire content of a file into a String.
 fn read_file(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
