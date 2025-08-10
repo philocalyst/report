@@ -15,6 +15,8 @@ struct TriggerSource {
 
 use std::{
     collections::BTreeMap,
+    error::Error,
+    ffi::OsStr,
     fs::{self, File},
     io::Read,
     ops::Range,
@@ -188,12 +190,13 @@ struct WordContext {
 use subparse::{get_subtitle_format, parse_str};
 
 /// Code to get all of the files in a directory as a pathbuf
-fn list_files(dir: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+fn list_files(dir: &Path) -> Result<Vec<PathBuf>, eyre::Error> {
     let mut files = Vec::new();
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
-        if path.is_file() {
+        // We don't want to try and extract something from a non-pdf file
+        if path.is_file() && path.extension().unwrap_or(OsStr::new("")) == OsStr::new("pdf") {
             files.push(path);
         }
     }
@@ -201,10 +204,7 @@ fn list_files(dir: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
 }
 
 /// Searches for lines containing the trigger word in subtitle entries.
-fn subtitle_hits(
-    file_path: &Path,
-    trigger_word: &str,
-) -> Result<Vec<WordContext>, Box<dyn std::error::Error>> {
+fn subtitle_hits(file_path: &Path, trigger_word: &str) -> Result<Vec<WordContext>, eyre::Error> {
     let file_content = fs::read(file_path)?;
     let format = get_subtitle_format(file_path.extension(), &file_content).unwrap();
     let mut subtitle_file = parse_str(format, str::from_utf8(&file_content)?, 25.0).unwrap();
@@ -229,7 +229,7 @@ fn subtitle_hits(
 }
 
 /// Take the questions.md file that is responsible for defining all of the questions
-fn parse_questions(content: &str) -> Result<TriggerSource, Box<dyn std::error::Error>> {
+fn parse_questions(content: &str) -> Result<TriggerSource, eyre::Error> {
     let list_regex = Regex::new(r"\*\*(?P<inner>.*?)\*\*")?;
 
     let mut headers = Vec::new();
@@ -334,7 +334,7 @@ fn build_schema(questions: Vec<String>) -> Schema {
     }
 }
 
-fn extract_text(pdf: PathBuf) -> Result<String, Box<dyn std::error::Error>> {
+fn extract_text(pdf: PathBuf) -> Result<String, eyre::Error> {
     let pdfium: Pdfium = Pdfium::default();
 
     let mut document_text: String = String::new();
@@ -355,14 +355,27 @@ fn configure_client(client: Client, schema: Schema) -> Chat<Text> {
     chat
 }
 
-fn query_for_triggers(
-    client: &Chat<Text>,
-    script: &str,
-) -> Result<Response, Box<dyn std::error::Error>> {
+async fn query_for_triggers(
+    client: &mut Chat<Text>,
+    prompt: &str,
+) -> Result<Response, eyre::Error> {
+    Ok(client.send_message(prompt).await?)
+}
+
+const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
+
+async fn run(source: TriggerSource, client: &mut Chat<Text>) {
+    let availble_scripts = list_files(Path::new(SCRIPT_DIRECTORY));
+    let prompt: String = format!(
+        "Analyze this script for content warnings. For each ContentWarning type, determine if it
+occurs and provide context, regardless if the answer is No or not:\n\n{}\n\nReturn a JSON
+array with entries for each relevant warning found.{}",
+        document_text, source.global_prompt
+    );
 }
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), eyre::Error> {
     let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
 
     let mut client = Client::new(api_key);
@@ -371,18 +384,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let source = parse_questions(markdown)?;
 
-    let document_text = extract_text("")?;
-
-    let prompt = format!(
-        "Analyze this script for content warnings. For each ContentWarning type, determine if it occurs and provide context, regardless if the answer is No or not:\n\n{}\n\nReturn a JSON array with entries for each relevant warning found.{}",
-        document_text, source.global_prompt
-    );
-
     let response_schema = build_schema(source.questions.clone());
 
     let client = configure_client(client, response_schema);
 
-    let output = client.send_message(&prompt).await?;
+    let output = query_for_triggers(&mut client, &prompt).await?;
 
     // // Configuration
     // let subtitle_path = PathBuf::from(
