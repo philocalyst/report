@@ -206,41 +206,6 @@ fn read_file(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     Ok(content)
 }
 
-/// Extracts sections (headings) and questions (list items) from markdown content.
-fn parse_markdown_content(
-    content: &str,
-) -> Result<(Vec<String>, Vec<String>), Box<dyn std::error::Error>> {
-    let mdast = to_mdast(content, &ParseOptions::default()).unwrap();
-    let mut sections = Vec::new();
-    let mut questions = Vec::new();
-
-    if let Some(root_children) = mdast.children() {
-        for node in root_children {
-            println!("{:?}", node);
-
-            match node {
-                Node::Heading(heading) => {
-                    if let Some(text) = find_text(&heading.children) {
-                        sections.push(text.value.clone());
-                    }
-                }
-                Node::List(list) => {
-                    for item in &list.children {
-                        if let Some(children) = item.children() {
-                            if let Some(text) = find_text(children) {
-                                questions.push(text.value.clone());
-                            }
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-    }
-
-    Ok((sections, questions))
-}
-
 /// Searches for lines containing the trigger word in subtitle entries.
 fn find_matching_subtitle_lines(
     file_path: &Path,
@@ -261,13 +226,34 @@ fn find_matching_subtitle_lines(
                     interval: entry.timespan.start.secs() as u64..entry.timespan.end.secs() as u64,
                     speakers: Vec::new(),
                 };
-                println!("Triggered: {:?}", word_context);
                 matches.push(word_context);
             }
         }
     }
 
     Ok(matches)
+}
+
+fn parse_questions(
+    content: &str,
+) -> Result<(Vec<String>, Vec<String>), Box<dyn std::error::Error>> {
+    let list_regex = Regex::new(r"\*\*(?P<inner>.*?)\*\*")?;
+
+    let mut headers = Vec::new();
+    let mut questions = Vec::new();
+
+    for line in content.lines() {
+        if line.contains("##") {
+            // Remove header syntax
+            headers.push(line.replace("## ", ""));
+        } else if line.contains("**") {
+            if let Some(caps) = list_regex.captures(line) {
+                questions.push(caps["inner"].to_string());
+            }
+        }
+    }
+
+    Ok((headers, questions))
 }
 
 /// Main processing function that orchestrates the workflow.
