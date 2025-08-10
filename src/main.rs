@@ -1,6 +1,7 @@
 use gemini_rs::{
     self, Chat, Client,
-    types::{GenerationConfig, Schema, Type},
+    chat::Text,
+    types::{GenerationConfig, Response, Schema, Type},
 };
 use pdfium_render::prelude::*;
 use regex::Regex;
@@ -14,7 +15,7 @@ struct TriggerSource {
 
 use std::{
     collections::BTreeMap,
-    fs::File,
+    fs::{self, File},
     io::Read,
     ops::Range,
     path::{Path, PathBuf},
@@ -187,7 +188,7 @@ struct WordContext {
 use subparse::{get_subtitle_format, parse_str};
 
 /// Searches for lines containing the trigger word in subtitle entries.
-fn find_matching_subtitle_lines(
+fn subtitle_hits(
     file_path: &Path,
     trigger_word: &str,
 ) -> Result<Vec<WordContext>, Box<dyn std::error::Error>> {
@@ -245,22 +246,7 @@ fn parse_questions(content: &str) -> Result<TriggerSource, Box<dyn std::error::E
     Ok(result)
 }
 
-    questions_path: &Path,
-    trigger_word: &str,
-) -> Result<(), Box<dyn std::error::Error>> {
-    // Parse markdown content
-    let question_content = read_file(questions_path)?;
-    let source = parse_questions(&question_content)?;
-
-    // Find matching subtitle lines
-    let _matches = find_matching_subtitle_lines(subtitle_path, trigger_word)?;
-
-    // // Output results (replicating original behavior)
-    // println!("{:#?}{:#?}", questions, sections);
-
-    Ok(())
-}
-
+/// Build the schema to run against gemini
 fn build_schema(questions: Vec<String>) -> Schema {
     // Build the object properties
     let mut properties = BTreeMap::new();
@@ -335,6 +321,19 @@ fn build_schema(questions: Vec<String>) -> Schema {
     }
 }
 
+fn extract_text(pdf: PathBuf) -> Result<String, Box<dyn std::error::Error>> {
+    let pdfium: Pdfium = Pdfium::default();
+
+    let mut document_text: String = String::new();
+
+    // Load document
+    let doc: PdfDocument<'_> = pdfium.load_pdf_from_file(&pdf, None)?;
+    for (_, page) in doc.pages().iter().enumerate() {
+        document_text.push_str(&page.text()?.all());
+    }
+    Ok(document_text)
+}
+
 fn configure_client(client: Client, schema: Schema) -> Chat<Text> {
     let mut chat = client.chat("gemini-2.5-flash");
     chat.config_mut().temperature = Some(0.0);
@@ -342,27 +341,24 @@ fn configure_client(client: Client, schema: Schema) -> Chat<Text> {
     chat.config_mut().response_schema = Some(schema);
     chat
 }
+
+fn query_for_triggers(
+    client: &Chat<Text>,
+    script: &str,
+) -> Result<Response, Box<dyn std::error::Error>> {
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
 
-    let mut client = Client::new(api_key).chat("gemini-2.5-flash");
+    let mut client = Client::new(api_key);
 
     let markdown = include_str!("../questions.md");
 
     let source = parse_questions(markdown)?;
 
-    let pdf = "/home/miles/yep/downloads/2-fast-2-furious-2003.pdf";
-
-    let pdfium = Pdfium::default();
-
-    let mut document_text: String = String::new();
-
-    // Load document
-    let doc = pdfium.load_pdf_from_file(pdf, None)?;
-    for (_, page) in doc.pages().iter().enumerate() {
-        document_text.push_str(&page.text()?.all());
-    }
+    let document_text = extract_text("")?;
 
     let prompt = format!(
         "Analyze this script for content warnings. For each ContentWarning type, determine if it occurs and provide context, regardless if the answer is No or not:\n\n{}\n\nReturn a JSON array with entries for each relevant warning found.{}",
@@ -371,13 +367,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let response_schema = build_schema(source.questions.clone());
 
-    println!("{:?}", source.questions.len());
-
     let client = configure_client(client, response_schema);
 
     let output = client.send_message(&prompt).await?;
-
-    println!("{}", output.to_string());
 
     // // Configuration
     // let subtitle_path = PathBuf::from(
