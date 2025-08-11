@@ -189,13 +189,6 @@ fn configure_client(client: Client, schema: Schema) -> Chat<Text> {
     chat
 }
 
-async fn query_for_triggers(
-    client: &mut Chat<Text>,
-    prompt: &str,
-) -> Result<gemini_rs::types::Response, eyre::Error> {
-    Ok(client.send_message(prompt).await?)
-}
-
 use eyre::{Context, Result, eyre};
 use futures::{StreamExt, stream};
 use opensubs::{Filters, Language, OrderBy, Response, SearchBy};
