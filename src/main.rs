@@ -728,17 +728,8 @@ async fn main() -> Result<(), eyre::Error> {
     for result in results {
         let json = serde_json::to_string_pretty(&result)?;
         std::fs::write(result.name, json)?;
+        }
     }
-
-    // // Configuration
-    // let subtitle_path = PathBuf::from(
-    //     "/home/miles/Downloads/SUBDL.com__bee.movie1160627/Bee.Movie.2007.1080p.BluRay.H264.AAC-RARBG.srt",
-    // );
-    // let questions_path = PathBuf::from("../questions.md");
-    // let trigger_word = "bee";
-
-    // // Process files
-    // process_files(&subtitle_path, &questions_path, trigger_word)?;
 
     Ok(())
 }
