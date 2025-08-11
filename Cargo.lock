@@ -1848,6 +1848,7 @@ dependencies = [
  "pdfium-render",
  "regex 1.11.1",
  "reqwest",
+ "serde",
  "serde_json",
  "subparse",
  "tokio",
