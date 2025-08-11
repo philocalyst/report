@@ -4,7 +4,7 @@ pub struct Question {
     pub content: &'static str,
 }
 
-pub const PROMPT: &'static str = r#"Avoid unneeded detail in your answers. Example bad: "Monica Lewinsky is caught under Bill Clinton's desk in 1998." Example good: "A woman is discovered under the sitting presidents desk.". The key is to provide the bear minimum amount of characterization. And the bare minimum from the perspective of someone who has never seen the content before. The characters position in the story is information too -- "the lead character" or "the lead characters husband". Understand that while spoilers of the provided script are unwelcome, should NEVER get in the way of providing accurate context for the trigger. Abstracting away details isn't necessairily in service of avoiding spoilers, but rather reducing noise in your outputted context. Because of that, you should NEVER remove a detail that is relevant to the trigger. Another thing is how you present and reason about implied actions. It's important that you begin any context that revolves around them with the qualifier that "it is implied" (or something similar). And be careful. For example, if a character appears in a cast, it doesn't exactly mean they broke their leg. If a question is asking if someone broke their leg then... that should be a no (but maybe with the context of that cast?). There needs to be a chain of reasoning. For stylistic inspiration for how you should write these, refer to those seen on the Common Sense media reviews. If there is no context to give, you should just output NULL. But a no value CAN have context. Also that unless otherwise stated, assume that all of these questions are relevant only to what is DEPICTED on SCREEN. Keep the context if it is elluded to in some other way, but it would remain a NO"#;
+pub const PROMPT: &'static str = r#"Avoid unneeded detail in your answers. Example bad: "Monica Lewinsky is caught under Bill Clinton's desk in 1998." Example good: "A woman is discovered under the sitting presidents desk.". The key is to provide the bear minimum amount of characterization. And the bare minimum from the perspective of someone who has never seen the content before. The characters position in the story is information too -- "the lead character" or "the lead characters husband". Understand that while spoilers of the provided script are unwelcome, should NEVER get in the way of providing accurate context for the trigger. Abstracting away details isn't necessairily in service of avoiding spoilers, but rather reducing noise in your outputted context. Because of that, you should NEVER remove a detail that is relevant to the trigger. Another thing is how you present and reason about implied actions. It's important that you begin any context that revolves around them with the qualifier that "it is implied" (or something similar). And be careful. For example, if a character appears in a cast, it doesn't exactly mean they broke their leg. If a question is asking if someone broke their leg then... that should be a no (but maybe with the context of that cast?). There needs to be a chain of reasoning. For stylistic inspiration for how you should write these, refer to those seen on the Common Sense media reviews. If there is no context to give, you should just output NULL. But a no value CAN have context. Also that unless otherwise stated, assume that all of these questions are relevant only to what is DEPICTED on SCREEN. Keep the context if it is elluded to in some other way, but it would remain a NO. You don't need to add a \"This wasn't depicted\" to your outputted context, however, if you've already made it clear it wasn't earlier."#;
 
 #[derive(Clone, Debug)]
 pub enum Category {
@@ -19,7 +19,7 @@ pub enum Category {
     Assault,
     BodilyHarm,
     Children,
-    Disability,
+    Discrimination,
     Drugs,
     Fear,
     Gross,
@@ -30,10 +30,8 @@ pub enum Category {
     Sickness,
     Violence,
     Plot,
-    Discrimination,
     Relationships,
     Family,
-    Sexism,
     Sex,
 }
 
@@ -59,7 +57,6 @@ pub enum Trigger {
     AnimalIsHarmed,
     CharactersEngageAnimalsInOrganizedFights,
     DeceasedAnimalAppears,
-    AnimalCharacterExpressesIntenseEmotion,
     PetAnimalDies,
     ConventionallyScaryAnimalsAppear,
     ConventionallyIckyAnimalsAppear,
@@ -83,7 +80,7 @@ pub enum Trigger {
     CharacterGetsStabbed,
     CharacterGetsChoked,
     CharactersConsumeHumanFlesh,
-    CharactersBodyUndergoesGrotesqueTransformationOrInjury,
+    CharacterUndergoesGrotesqueTransformation,
     CharacterExperiencesMutilationToEyes,
     CharactersExperienceBoneDislocations,
     GraphicAndExcessiveDepictionOfBloodAndInjuryAppears,
@@ -99,7 +96,7 @@ pub enum Trigger {
     CharactersTeethDamaged,
     CharacterFallsDownStairs,
     CharacterFallsToTheirDeath,
-    CharacterSustainsAchillesTendonInjury,
+    CharacterSustainsAnInjury,
     CharacterEngagesInSelfHarmThroughShavingOrCutting,
     CharacterExperiencesSeizure,
     CharacterDiesByHanging,
@@ -108,10 +105,9 @@ pub enum Trigger {
     ChildCharacterDies,
     BedbugsAppear,
     CharacterVoluntarilySacrificesLife,
-    MajorCharacterDies,
     CharacterDies,
     NonHumanCharacterDies,
-    CharactersUseRSlur,
+    CharactersUseASlur,
     CharacterExperiencesDrugOverdose,
     ParentalFigureDies,
     CharacterEngagesInInfidelity,
@@ -132,10 +128,9 @@ pub enum Trigger {
     CharacterVomits,
     CharacterDefecatesOnScreen,
     CharacterSpits,
-    DepictionsOfSeptember11thAttacksAppear,
+    DepictionsOfHistoricalTragedy,
     ContentGlorifiesOrPromotesLawEnforcement,
     CharacterExperiencesIncarceration,
-    BisexualCharacterEngagesInInfidelity,
     TransPersonCharacterReceivesPredatoryDepiction,
     CharactersUseTransphobicSlurs,
     CharactersReferToTransPersonByPreviousName,
@@ -259,10 +254,6 @@ impl Trigger {
                 category: Category::Supernatural,
                 content: "Does a deceased animal appear?",
             },
-            Trigger::AnimalCharacterExpressesIntenseEmotion => Question {
-                category: Category::Animal,
-                content: "Does an animal character express intense emotion?",
-            },
             Trigger::PetAnimalDies => Question {
                 category: Category::Animal,
                 content: "Does a pet animal die?",
@@ -355,9 +346,9 @@ impl Trigger {
                 category: Category::BodilyHarm,
                 content: "Do characters consume human flesh?",
             },
-            Trigger::CharactersBodyUndergoesGrotesqueTransformationOrInjury => Question {
+            Trigger::CharacterUndergoesGrotesqueTransformation => Question {
                 category: Category::BodilyHarm,
-                content: "Does a character's body undergo grotesque transformation or injury?",
+                content: "Does a character's body undergo grotesque transformation?",
             },
             Trigger::CharacterExperiencesMutilationToEyes => Question {
                 category: Category::BodilyHarm,
@@ -419,9 +410,9 @@ impl Trigger {
                 category: Category::BodilyHarm,
                 content: "Does a character fall to their death?",
             },
-            Trigger::CharacterSustainsAchillesTendonInjury => Question {
+            Trigger::CharacterSustainsAnInjury => Question {
                 category: Category::BodilyHarm,
-                content: "Does a character sustain an Achilles Tendon injury?",
+                content: "Does a character sustain an injury?",
             },
             Trigger::CharacterEngagesInSelfHarmThroughShavingOrCutting => Question {
                 category: Category::BodilyHarm,
@@ -455,10 +446,6 @@ impl Trigger {
                 category: Category::Children,
                 content: "Does a character voluntarily sacrifice their life?",
             },
-            Trigger::MajorCharacterDies => Question {
-                category: Category::Plot,
-                content: "Does a major character die?",
-            },
             Trigger::CharacterDies => Question {
                 category: Category::BodilyHarm,
                 content: "Does a character die?",
@@ -467,9 +454,9 @@ impl Trigger {
                 category: Category::BodilyHarm,
                 content: "Does a non-human character die?",
             },
-            Trigger::CharactersUseRSlur => Question {
-                category: Category::Disability,
-                content: "Do characters use the \"r-slur\"?",
+            Trigger::CharactersUseASlur => Question {
+                category: Category::Discrimination,
+                content: "Do characters use any slurs?",
             },
             Trigger::CharacterExperiencesDrugOverdose => Question {
                 category: Category::Drugs,
@@ -551,9 +538,9 @@ impl Trigger {
                 category: Category::Gross,
                 content: "Does a character spit?",
             },
-            Trigger::DepictionsOfSeptember11thAttacksAppear => Question {
+            Trigger::DepictionsOfHistoricalTragedy => Question {
                 category: Category::Tragedy,
-                content: "Do depictions of the September 11th attacks appear?",
+                content: "Do depictions of a major historical tragedy appear?",
             },
             Trigger::ContentGlorifiesOrPromotesLawEnforcement => Question {
                 category: Category::LawEnforcement,
@@ -562,10 +549,6 @@ impl Trigger {
             Trigger::CharacterExperiencesIncarceration => Question {
                 category: Category::LawEnforcement,
                 content: "Does a character experience incarceration?",
-            },
-            Trigger::BisexualCharacterEngagesInInfidelity => Question {
-                category: Category::Queer,
-                content: "Does a bisexual character engage in infidelity?",
             },
             Trigger::TransPersonCharacterReceivesPredatoryDepiction => Question {
                 category: Category::Queer,
@@ -765,9 +748,6 @@ impl FromStr for Trigger {
                 Ok(Trigger::CharactersEngageAnimalsInOrganizedFights)
             }
             "DeceasedAnimalAppears" => Ok(Trigger::DeceasedAnimalAppears),
-            "AnimalCharacterExpressesIntenseEmotion" => {
-                Ok(Trigger::AnimalCharacterExpressesIntenseEmotion)
-            }
             "PetAnimalDies" => Ok(Trigger::PetAnimalDies),
             "ConventionallyScaryAnimalsAppear" => {
                 Ok(Trigger::ConventionallyScaryAnimalsAppear)
@@ -811,8 +791,8 @@ impl FromStr for Trigger {
             "CharacterGetsStabbed" => Ok(Trigger::CharacterGetsStabbed),
             "CharacterGetsChoked" => Ok(Trigger::CharacterGetsChoked),
             "CharactersConsumeHumanFlesh" => Ok(Trigger::CharactersConsumeHumanFlesh),
-            "CharactersBodyUndergoesGrotesqueTransformationOrInjury" => {
-                Ok(Trigger::CharactersBodyUndergoesGrotesqueTransformationOrInjury)
+            "CharacterUndergoesGrotesqueTransformationOrInjury" => {
+                Ok(Trigger::CharacterUndergoesGrotesqueTransformation)
             }
             "CharacterExperiencesMutilationToEyes" => {
                 Ok(Trigger::CharacterExperiencesMutilationToEyes)
@@ -842,7 +822,7 @@ impl FromStr for Trigger {
             "CharacterFallsDownStairs" => Ok(Trigger::CharacterFallsDownStairs),
             "CharacterFallsToTheirDeath" => Ok(Trigger::CharacterFallsToTheirDeath),
             "CharacterSustainsAchillesTendonInjury" => {
-                Ok(Trigger::CharacterSustainsAchillesTendonInjury)
+                Ok(Trigger::CharacterSustainsAnInjury)
             }
             "CharacterEngagesInSelfHarmThroughShavingOrCutting" => {
                 Ok(Trigger::CharacterEngagesInSelfHarmThroughShavingOrCutting)
@@ -858,10 +838,9 @@ impl FromStr for Trigger {
             "CharacterVoluntarilySacrificesLife" => {
                 Ok(Trigger::CharacterVoluntarilySacrificesLife)
             }
-            "MajorCharacterDies" => Ok(Trigger::MajorCharacterDies),
             "CharacterDies" => Ok(Trigger::CharacterDies),
             "NonHumanCharacterDies" => Ok(Trigger::NonHumanCharacterDies),
-            "CharactersUseRSlur" => Ok(Trigger::CharactersUseRSlur),
+            "CharactersUseASlur" => Ok(Trigger::CharactersUseASlur),
             "CharacterExperiencesDrugOverdose" => Ok(Trigger::CharacterExperiencesDrugOverdose),
             "ParentalFigureDies" => Ok(Trigger::ParentalFigureDies),
             "CharacterEngagesInInfidelity" => Ok(Trigger::CharacterEngagesInInfidelity),
@@ -886,17 +865,14 @@ impl FromStr for Trigger {
             "CharacterVomits" => Ok(Trigger::CharacterVomits),
             "CharacterDefecatesOnScreen" => Ok(Trigger::CharacterDefecatesOnScreen),
             "CharacterSpits" => Ok(Trigger::CharacterSpits),
-            "DepictionsOfSeptember11thAttacksAppear" => {
-                Ok(Trigger::DepictionsOfSeptember11thAttacksAppear)
+            "DepictionsOfHistoricalTragedy" => {
+                Ok(Trigger::DepictionsOfHistoricalTragedy)
             }
             "ContentGlorifiesOrPromotesLawEnforcement" => {
                 Ok(Trigger::ContentGlorifiesOrPromotesLawEnforcement)
             }
             "CharacterExperiencesIncarceration" => {
                 Ok(Trigger::CharacterExperiencesIncarceration)
-            }
-            "BisexualCharacterEngagesInInfidelity" => {
-                Ok(Trigger::BisexualCharacterEngagesInInfidelity)
             }
             "TransPersonCharacterReceivesPredatoryDepiction" => {
                 Ok(Trigger::TransPersonCharacterReceivesPredatoryDepiction)
@@ -1004,7 +980,6 @@ pub fn to_string_array() -> Vec<String> {
         String::from("AnimalIsHarmed"),
         String::from("CharactersEngageAnimalsInOrganizedFights"),
         String::from("DeceasedAnimalAppears"),
-        String::from("AnimalCharacterExpressesIntenseEmotion"),
         String::from("PetAnimalDies"),
         String::from("ConventionallyScaryAnimalsAppear"),
         String::from("ConventionallyIckyAnimalsAppear"),
@@ -1028,7 +1003,7 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharacterGetsStabbed"),
         String::from("CharacterGetsChoked"),
         String::from("CharactersConsumeHumanFlesh"),
-        String::from("CharactersBodyUndergoesGrotesqueTransformationOrInjury"),
+        String::from("CharacterUndergoesGrotesqueTransformationOrInjury"),
         String::from("CharacterExperiencesMutilationToEyes"),
         String::from("CharactersExperienceBoneDislocations"),
         String::from("GraphicAndExcessiveDepictionOfBloodAndInjuryAppears"),
@@ -1053,10 +1028,9 @@ pub fn to_string_array() -> Vec<String> {
         String::from("ChildCharacterDies"),
         String::from("BedbugsAppear"),
         String::from("CharacterVoluntarilySacrificesLife"),
-        String::from("MajorCharacterDies"),
         String::from("CharacterDies"),
         String::from("NonHumanCharacterDies"),
-        String::from("CharactersUseRSlur"),
+        String::from("CharactersUseASlur"),
         String::from("CharacterExperiencesDrugOverdose"),
         String::from("ParentalFigureDies"),
         String::from("CharacterEngagesInInfidelity"),
@@ -1077,10 +1051,9 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharacterVomits"),
         String::from("CharacterDefecatesOnScreen"),
         String::from("CharacterSpits"),
-        String::from("DepictionsOfSeptember11thAttacksAppear"),
+        String::from("DepictionsOfHistoricalTragedy"),
         String::from("ContentGlorifiesOrPromotesLawEnforcement"),
         String::from("CharacterExperiencesIncarceration"),
-        String::from("BisexualCharacterEngagesInInfidelity"),
         String::from("TransPersonCharacterReceivesPredatoryDepiction"),
         String::from("CharactersUseTransphobicSlurs"),
         String::from("CharactersReferToTransPersonByPreviousName"),
