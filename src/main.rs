@@ -3,9 +3,16 @@ use gemini_rs::{
     chat::Text,
     types::{GenerationConfig, Schema, Type},
 };
+
 use pdfium_render::prelude::*;
 use regex::Regex;
 use serde_json::json;
+use tracing::{Level, info, warn};
+use tracing_subscriber::{
+    EnvFilter, // Provides the `init` method for convenience
+    fmt,
+    prelude::*,
+};
 
 mod questions;
 
@@ -25,6 +32,7 @@ use std::{
     io::Read,
     ops::Range,
     path::{Path, PathBuf},
+    time::Duration,
 };
 
 enum Answer {
@@ -191,11 +199,11 @@ async fn query_for_triggers(
 use eyre::{Context, Result, eyre};
 use futures::{StreamExt, stream};
 use opensubs::{Filters, Language, OrderBy, Response, SearchBy};
-use tokio::io::AsyncWriteExt;
+use tokio::{io::AsyncWriteExt, time::timeout};
 
 use crate::questions::{PROMPT, Question, Trigger, to_string_array};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Debug, Deserialize)]
 enum MediaType {
     Movie,
     Show(u32), // 3- or 4-digit episode code (e.g., 101 -> S01E01, 1001 -> S10E01)
@@ -213,7 +221,7 @@ const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 const SUBTITLE_DIRECTORY: &str = "/home/miles/yep/subtitles";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
-const LIMIT: u32 = 0;
+const LIMIT: u32 = 5;
 
 // External types/functions assumed to exist in your codebase
 // query_for_triggers(client, &prompt) -> eyre::Result<ResponseLike>
@@ -261,11 +269,13 @@ pub async fn run(client: &mut Chat<Text>) -> Result<Vec<Script>> {
     let mut out = Vec::with_capacity(prepared.len());
     for item in prepared {
         let prompt = format!(
-            "Analyze this script for content warnings. For each ContentWarning \
+            "Analyze this script for each of these content warnings{:?}. For each ContentWarning \
              type, determine if it occurs and provide context, regardless if \
              the answer is No or not:\n\n{}\n\nReturn a JSON array with entries \
              for each relevant warning found.{}",
-            item.document_text, PROMPT
+            questions::get_all_questions(),
+            item.document_text,
+            PROMPT
         );
 
         let response = query_for_triggers(client, &prompt).await?;
@@ -310,6 +320,7 @@ async fn prepare_item(script_path: PathBuf) -> Result<Prepared> {
         season_episode,
     } = parse_media_from_path(&script_path)?;
 
+    info!("Starting the text extraction process for {title}");
     // 1) Extract document text; likely CPU-bound, use spawn_blocking.
     let extracted = {
         let script_path_cloned = script_path.clone();
@@ -318,11 +329,14 @@ async fn prepare_item(script_path: PathBuf) -> Result<Prepared> {
             .wrap_err("join error in extract_text")??
     };
 
+    info!("Finished the text extraction process, now searching for subtitle");
+
     // 2) Find/download best subtitle (English, sorted by downloads)
     let subtitle_file = build_subtitle_output_path(&title, &kind, season_episode, year);
     if !subtitle_file.exists() {
         // Build a query text suitable for OpenSubtitles search
         let query_text = build_opensubs_query(&title, &kind, season_episode, year);
+
         if let Err(err) = find_and_download_best_subtitle(&query_text, year, &subtitle_file).await {
             tracing::warn!(
                 "subtitle search/download failed for '{}': {err:?}",
@@ -689,6 +703,25 @@ fn dest_as_srt(p: &Path) -> bool {
 
 #[tokio::main]
 async fn main() -> Result<(), eyre::Error> {
+    let format_layer = fmt::layer()
+        .pretty() // Make it pretty with colors and indentation
+        .with_thread_ids(true)
+        .with_target(true);
+
+    let my_crate_directive = format!("{}={}", "report", Level::INFO);
+
+    let default_library_directive = "off".to_string(); // 'off' means disable all logs
+
+    let filter_layer = EnvFilter::new(format!(
+        "{},{}",
+        default_library_directive, my_crate_directive
+    ));
+
+    tracing_subscriber::registry()
+        .with(filter_layer)
+        .with(format_layer)
+        .init(); // This sets the subscriber for the entire application
+
     let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
 
     let mut client = Client::new(api_key);
@@ -701,7 +734,7 @@ async fn main() -> Result<(), eyre::Error> {
 
     for result in results {
         let json = serde_json::to_string_pretty(&result)?;
-        std::fs::write("test.json", json)?;
+        std::fs::write(result.name, json)?;
     }
 
     // // Configuration
