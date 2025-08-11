@@ -1,12 +1,12 @@
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Question {
     pub category: Category,
     pub content: &'static str,
 }
 
-pub const PROMPT: &'static str = r#"Avoid unneeded detail in your answers. Example bad: "Monica Lewinsky is caught under Bill Clinton's desk in 1998." Example good: "A woman is discovered under the sitting presidents desk.". The key is to provide the bear minimum amount of characterization. And the bare minimum from the perspective of someone who has never seen the content before. The characters position in the story is information too -- "the lead character" or "the lead characters husband". Understand that while spoilers of the provided script are unwelcome, should NEVER get in the way of providing accurate context for the trigger. Abstracting away details isn't necessairily in service of avoiding spoilers, but rather reducing noise in your outputted context. Because of that, you should NEVER remove a detail that is relevant to the trigger. Another thing is how you present and reason about implied actions. It's important that you begin any context that revolves around them with the qualifier that "it is implied" (or something similar). And be careful. For example, if a character appears in a cast, it doesn't exactly mean they broke their leg. If a question is asking if someone broke their leg then... that should be a no (but maybe with the context of that cast?). There needs to be a chain of reasoning. For stylistic inspiration for how you should write these, refer to those seen on the Common Sense media reviews. If there is no context to give, you should just output NULL. But a no value CAN have context."#;
+pub const PROMPT: &'static str = r#"Avoid unneeded detail in your answers. Example bad: "Monica Lewinsky is caught under Bill Clinton's desk in 1998." Example good: "A woman is discovered under the sitting presidents desk.". The key is to provide the bear minimum amount of characterization. And the bare minimum from the perspective of someone who has never seen the content before. The characters position in the story is information too -- "the lead character" or "the lead characters husband". Understand that while spoilers of the provided script are unwelcome, should NEVER get in the way of providing accurate context for the trigger. Abstracting away details isn't necessairily in service of avoiding spoilers, but rather reducing noise in your outputted context. Because of that, you should NEVER remove a detail that is relevant to the trigger. Another thing is how you present and reason about implied actions. It's important that you begin any context that revolves around them with the qualifier that "it is implied" (or something similar). And be careful. For example, if a character appears in a cast, it doesn't exactly mean they broke their leg. If a question is asking if someone broke their leg then... that should be a no (but maybe with the context of that cast?). There needs to be a chain of reasoning. For stylistic inspiration for how you should write these, refer to those seen on the Common Sense media reviews. If there is no context to give, you should just output NULL. But a no value CAN have context. Also that unless otherwise stated, assume that all of these questions are relevant only to what is DEPICTED on SCREEN. Keep the context if it is elluded to in some other way, but it would remain a NO"#;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum Category {
     Abandonment,
     Abuse,
@@ -181,7 +181,7 @@ impl Trigger {
         match self {
             Trigger::PersonLeavesWithoutCommunication => Question {
                 category: Category::Abandonment,
-                content: "Does a person leave without communicating their departure?",
+                content: "Does a person leave permenantly without communicating?",
             },
             Trigger::PersonAbductsAnimal => Question {
                 category: Category::Abandonment,
@@ -1122,4 +1122,12 @@ pub fn to_string_array() -> Vec<String> {
         String::from("BloodOrGoreAppears"),
         String::from("GunViolenceOccurs"),
     ]
+}
+
+pub fn get_all_questions() -> Vec<String> {
+    to_string_array()
+        .iter()
+        .filter_map(|s| Trigger::from_str(s).ok())
+        .map(|variant| variant.to_question().content.to_string())
+        .collect()
 }
