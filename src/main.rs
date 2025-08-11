@@ -86,7 +86,7 @@ fn subtitle_hits(file_path: &Path, trigger_word: &str) -> Result<Vec<WordContext
 }
 
 /// Build the schema to run against gemini
-fn build_schema(questions: [Question; 135]) -> Schema {
+fn build_schema() -> Schema {
     // Build the object properties
     let mut properties = BTreeMap::new();
 
@@ -95,12 +95,7 @@ fn build_schema(questions: [Question; 135]) -> Schema {
         "trigger".to_string(),
         Schema {
             schema_type: Some(Type::String),
-            enum_values: Some(
-                questions
-                    .iter()
-                    .map(|item: &Question| item.content.to_string())
-                    .collect::<Vec<String>>(),
-            ),
+            enum_values: Some(questions::to_string_array()),
             description: Some("The type of content warning".to_string()),
             ..Default::default()
         },
@@ -198,7 +193,7 @@ use futures::{StreamExt, stream};
 use opensubs::{Filters, Language, OrderBy, Response, SearchBy};
 use tokio::io::AsyncWriteExt;
 
-use crate::questions::{PROMPT, QUESTIONS, Question};
+use crate::questions::{PROMPT, Question, Trigger, to_string_array};
 
 #[derive(Serialize, Deserialize)]
 enum MediaType {
@@ -208,7 +203,7 @@ enum MediaType {
 
 #[derive(Serialize, Deserialize)]
 struct Script {
-    report: gemini_rs::types::Part,
+    report: String,
     name: String,
     kind: MediaType,
     associated_subtitle: PathBuf,
@@ -277,9 +272,12 @@ pub async fn run(client: &mut Chat<Text>) -> Result<Vec<Script>> {
         let model_feedback = response
             .candidates
             .get(0)
-            .and_then(|c| c.content.parts.get(0))
-            .cloned()
-            .ok_or_else(|| eyre!("model returned empty response"))?;
+            .map(|c| c.content.parts.clone())
+            .unwrap()
+            .iter()
+            .map(|part| part.text.clone().unwrap_or("".to_string()))
+            .collect::<Vec<String>>()
+            .join("");
 
         out.push(Script {
             report: model_feedback,
@@ -672,9 +670,7 @@ async fn main() -> Result<(), eyre::Error> {
 
     let mut client = Client::new(api_key);
 
-    let markdown = include_str!("../questions.md");
-
-    let response_schema = build_schema(QUESTIONS);
+    let response_schema = build_schema();
 
     let mut client = configure_client(client, response_schema);
 
