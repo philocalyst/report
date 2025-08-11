@@ -4,6 +4,8 @@ use gemini_rs::{
     types::{GenerationConfig, Schema, Type},
 };
 
+use heck::ToKebabCase;
+
 use pdfium_render::prelude::*;
 use regex::Regex;
 use serde_json::json;
@@ -32,6 +34,7 @@ use std::{
     io::Read,
     ops::Range,
     path::{Path, PathBuf},
+    pin::Pin,
     time::Duration,
 };
 
@@ -190,7 +193,7 @@ fn configure_client(client: Client, schema: Schema) -> Chat<Text> {
 }
 
 use eyre::{Context, Result, eyre};
-use futures::{StreamExt, stream};
+use futures::{Stream, StreamExt, stream};
 use opensubs::{Filters, Language, OrderBy, Response, SearchBy};
 use tokio::{io::AsyncWriteExt, time::timeout};
 
@@ -214,18 +217,18 @@ const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 const SUBTITLE_DIRECTORY: &str = "/home/miles/yep/subtitles";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
-const LIMIT: u32 = 5;
+const LIMIT: u32 = 2;
 
 // External types/functions assumed to exist in your codebase
 // query_for_triggers(client, &prompt) -> eyre::Result<ResponseLike>
 // list_files(Path) -> eyre::Result<Vec<PathBuf>>
 // extract_text(path: PathBuf) -> eyre::Result<String>
 
-pub async fn run(client: &mut Chat<Text>) -> Result<Vec<Script>> {
+pub async fn run() -> Result<Pin<Box<dyn Stream<Item = Prepared> + Send>>> {
     // Stage 0: enumerate files
     let mut available_scripts = list_files(Path::new(SCRIPT_DIRECTORY))?;
     if available_scripts.is_empty() {
-        return Ok(Vec::new());
+        return Ok(Box::pin(stream::empty()));
     }
 
     // Match original LIMIT semantics
@@ -258,39 +261,46 @@ pub async fn run(client: &mut Chat<Text>) -> Result<Vec<Script>> {
         .collect::<Vec<_>>()
         .await;
 
-    // Stage 2: call Gemini sequentially using the shared chat client
-    let mut out = Vec::with_capacity(prepared.len());
-    for item in prepared {
-        let prompt = format!(
-            "Analyze this script for each of these content warnings{:?}. For each ContentWarning \
-             type, determine if it occurs and provide context, regardless if \
-             the answer is No or not:\n\n{}\n\nReturn a JSON array with entries \
-             for each relevant warning found.{}",
-            questions::get_all_questions(),
-            item.document_text,
-            PROMPT
-        );
+    info!("Collected all of the script information, beginning to query gemini");
 
-        let response = query_for_triggers(client, &prompt).await?;
-        let model_feedback = response
-            .candidates
-            .get(0)
-            .map(|c| c.content.parts.clone())
-            .unwrap()
-            .iter()
-            .map(|part| part.text.clone().unwrap_or("".to_string()))
-            .collect::<Vec<String>>()
-            .join("");
+    let prepared_stream = stream::iter(prepared);
 
-        out.push(Script {
-            report: model_feedback,
-            name: item.name,
-            kind: item.kind,
-            associated_subtitle: item.subtitle_path,
-        });
-    }
+    // This is where it gets tricky - we need access to the client in the stream
+    // We'll return a stream that the caller needs to process
+    Ok(Box::pin(prepared_stream))
+}
 
-    Ok(out)
+pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> Result<Script> {
+    let prompt = format!(
+        "Analyze this script for each of these content warnings{:?}. For each ContentWarning \
+         type, determine if it occurs and provide context, regardless if \
+         the answer is No or not:\n\n{}\n\nReturn a JSON array with entries \
+         for each relevant warning found.{}",
+        questions::get_all_questions(),
+        item.document_text,
+        PROMPT
+    );
+
+    info!("Querying gemini for {}", item.name);
+    let response = client.send_message(&prompt).await?;
+
+    info!("Processing the models response");
+    let model_feedback = response
+        .candidates
+        .get(0)
+        .map(|c| c.content.parts.clone())
+        .unwrap()
+        .iter()
+        .map(|part| part.text.clone().unwrap_or("".to_string()))
+        .collect::<Vec<String>>()
+        .join("");
+
+    Ok(Script {
+        report: model_feedback,
+        name: item.name,
+        kind: item.kind,
+        associated_subtitle: item.subtitle_path,
+    })
 }
 
 // -------------------------------------------------------------------------------------
@@ -322,9 +332,6 @@ async fn prepare_item(script_path: PathBuf) -> Result<Prepared> {
             .wrap_err("join error in extract_text")??
     };
 
-    info!("Finished the text extraction process, now searching for subtitle");
-
-    // 2) Find/download best subtitle (English, sorted by downloads)
     let subtitle_file = build_subtitle_output_path(&title, &kind, season_episode, year);
     if !subtitle_file.exists() {
         // Build a query text suitable for OpenSubtitles search
@@ -723,11 +730,19 @@ async fn main() -> Result<(), eyre::Error> {
 
     let mut client = configure_client(client, response_schema);
 
-    let results = run(&mut client).await?;
+    let mut prepared_stream = run().await?;
 
-    for result in results {
-        let json = serde_json::to_string_pretty(&result)?;
-        std::fs::write(result.name, json)?;
+    while let Some(prepared_item) = prepared_stream.next().await {
+        match process_prepared_item(&mut client, prepared_item).await {
+            Ok(script) => {
+                info!("Added models response to the queue");
+                let file_path: String = format!("{}.json", script.name.to_kebab_case());
+                let json: String = serde_json::to_string_pretty(&script)?;
+                std::fs::write(file_path, json)?;
+            }
+            Err(e) => {
+                tracing::warn!("Failed to process item: {e:?}");
+            }
         }
     }
 
