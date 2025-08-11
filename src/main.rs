@@ -7,6 +7,10 @@ use pdfium_render::prelude::*;
 use regex::Regex;
 use serde_json::json;
 
+mod questions;
+
+use serde::{Deserialize, Serialize};
+
 struct TriggerSource {
     questions: Vec<String>,
     sections: Vec<String>,
@@ -22,153 +26,6 @@ use std::{
     ops::Range,
     path::{Path, PathBuf},
 };
-
-enum ContentWarning {
-    SomeoneLeavesWithoutGoodbye(TriggerContent),
-    AnimalAbandoned(TriggerContent),
-    ChildAbandonedByParent(TriggerContent),
-    AbusedPersonForgivesAbuser(TriggerContent),
-    SomeoneGaslighted(TriggerContent),
-    AbusedBecomesAbuser(TriggerContent),
-    SomeoneStalked(TriggerContent),
-    ChildAbused(TriggerContent),
-    DomesticViolence(TriggerContent),
-    WomanBrutalizedForSpectacle(TriggerContent),
-    SomeoneAbusedWithBelt(TriggerContent),
-    AbusiveParents(TriggerContent),
-    Addiction(TriggerContent),
-    AlcoholAbuse(TriggerContent),
-    DrugUse(TriggerContent),
-    AnimalsHarmedInMaking(TriggerContent),
-    HorseDies(TriggerContent),
-    AnimalDies(TriggerContent),
-    AnimalsAbused(TriggerContent),
-    DogFighting(TriggerContent),
-    DeadAnimal(TriggerContent),
-    AnimalSad(TriggerContent),
-    RabbitsHarmed(TriggerContent),
-    CatDies(TriggerContent),
-    PetDies(TriggerContent),
-    DragonDies(TriggerContent),
-    SpidersPresent(TriggerContent),
-    AlligatorsOrCrocodilesPresent(TriggerContent),
-    SnakesPresent(TriggerContent),
-    SharksPresent(TriggerContent),
-    BugsPresent(TriggerContent),
-    SomeoneRestrained(TriggerContent),
-    OnscreenRape(TriggerContent),
-    SexualAssault(TriggerContent),
-    HeldUnderWater(TriggerContent),
-    WomanSlapped(TriggerContent),
-    Pedophilia(TriggerContent),
-    SomeoneDrugged(TriggerContent),
-    JokesAboutSexualAssaultOnMen(TriggerContent),
-    BeatenByBully(TriggerContent),
-    MouthCovered(TriggerContent),
-    RapeMentioned(TriggerContent),
-    CrushedToDeath(TriggerContent),
-    GenitalTraumaMutilation(TriggerContent),
-    HeadSquashed(TriggerContent),
-    BurnedAlive(TriggerContent),
-    FingerToeMutilation(TriggerContent),
-    BuriedAlive(TriggerContent),
-    Stabbed(TriggerContent),
-    Choked(TriggerContent),
-    Cannibalism(TriggerContent),
-    BodyHorror(TriggerContent),
-    EyeMutilation(TriggerContent),
-    Dislocations(TriggerContent),
-    ExcessiveGore(TriggerContent),
-    ThroatMutilation(TriggerContent),
-    HandsDamaged(TriggerContent),
-    Asphyxiation(TriggerContent),
-    BreathingStruggle(TriggerContent),
-    Unconsciousness(TriggerContent),
-    BrokenBone(TriggerContent),
-    Torture(TriggerContent),
-    Decapitation(TriggerContent),
-    Amputation(TriggerContent),
-    TeethDamaged(TriggerContent),
-    FallDownStairs(TriggerContent),
-    FallToDeath(TriggerContent),
-    AchillesTendonInjury(TriggerContent),
-    ShavingCutting(TriggerContent),
-    Seizure(TriggerContent),
-    Hanging(TriggerContent),
-    MinorSexualized(TriggerContent),
-    InfantAbducted(TriggerContent),
-    KidDies(TriggerContent),
-    BedbugsPresent(TriggerContent),
-    SelfSacrifice(TriggerContent),
-    MajorCharacterDies(TriggerContent),
-    SomeoneDies(TriggerContent),
-    NonHumanCharacterDies(TriggerContent),
-    DisabledActorAbleBodied(TriggerContent),
-    Overdose(TriggerContent),
-    ParentDies(TriggerContent),
-    Cheating(TriggerContent),
-    ChildToyDestroyed(TriggerContent),
-    FamilyMemberDies(TriggerContent),
-    Kidnapping(TriggerContent),
-    TrypophobicContent(TriggerContent),
-    MannequinsPresent(TriggerContent),
-    NaturalBodiesOfWater(TriggerContent),
-    RazorsPresent(TriggerContent),
-    ClownsPresent(TriggerContent),
-    Possession(TriggerContent),
-    ShowerScene(TriggerContent),
-    GhostsPresent(TriggerContent),
-    JumpScares(TriggerContent),
-    Incontinence(TriggerContent),
-    Farting(TriggerContent),
-    SomeoneEaten(TriggerContent),
-    Vomiting(TriggerContent),
-    OnscreenPooping(TriggerContent),
-    Spitting(TriggerContent),
-    NineElevenDepictions(TriggerContent),
-    Copaganda(TriggerContent),
-    Incarceration(TriggerContent),
-    BisexualCheating(TriggerContent),
-    TransPredatoryDepiction(TriggerContent),
-    TransphobicSlurs(TriggerContent),
-    Deadnaming(TriggerContent),
-    LGBTOuting(TriggerContent),
-    Misgendering(TriggerContent),
-    HomophobicSlurs(TriggerContent),
-    LGBTPersonDies(TriggerContent),
-    HateSpeech(TriggerContent),
-    Blackface(TriggerContent),
-    LargeAgeGap(TriggerContent),
-    DemonsHellPresent(TriggerContent),
-    ReligionDiscussed(TriggerContent),
-    SexualContent(TriggerContent),
-    VirginityLoss(TriggerContent),
-    BDSM(TriggerContent),
-    IncestuousRelationships(TriggerContent),
-    NudeScenes(TriggerContent),
-    SexualObjectification(TriggerContent),
-    Bestiality(TriggerContent),
-    MaleRidiculedForCrying(TriggerContent),
-    Stroke(TriggerContent),
-    ChronicIllness(TriggerContent),
-    DementiaAlzheimers(TriggerContent),
-    TerminalIllness(TriggerContent),
-    AntiAbortionThemes(TriggerContent),
-    ExistentialismDebated(TriggerContent),
-    FatSuits(TriggerContent),
-    Homelessness(TriggerContent),
-    SantaSpoiled(TriggerContent),
-    EndCreditScenes(TriggerContent),
-    SadEnding(TriggerContent),
-    HitByCar(TriggerContent),
-    CarCrash(TriggerContent),
-    CarHonkTireScreech(TriggerContent),
-    PlaneCrash(TriggerContent),
-    NuclearExplosion(TriggerContent),
-    Drowning(TriggerContent),
-    BloodGore(TriggerContent),
-    GunViolence(TriggerContent),
-}
 
 enum Answer {
     Yes,
@@ -228,39 +85,8 @@ fn subtitle_hits(file_path: &Path, trigger_word: &str) -> Result<Vec<WordContext
     Ok(matches)
 }
 
-/// Take the questions.md file that is responsible for defining all of the questions
-fn parse_questions(content: &str) -> Result<TriggerSource, eyre::Error> {
-    let list_regex = Regex::new(r"\*\*(?P<inner>.*?)\*\*")?;
-
-    let mut headers = Vec::new();
-    let mut questions = Vec::new();
-    let mut prompt: String = "".to_string();
-
-    for line in content.lines() {
-        if line.contains("##") {
-            // Remove header syntax
-            headers.push(line.replace("## ", ""));
-        } else if line.contains("**") {
-            if let Some(caps) = list_regex.captures(line) {
-                questions.push(caps["inner"].to_string());
-            }
-        }
-        if line.contains(">") {
-            prompt = line.replace(">", "");
-        }
-    }
-
-    let result = TriggerSource {
-        questions,
-        sections: headers,
-        global_prompt: prompt,
-    };
-
-    Ok(result)
-}
-
 /// Build the schema to run against gemini
-fn build_schema(questions: Vec<String>) -> Schema {
+fn build_schema(questions: [Question; 135]) -> Schema {
     // Build the object properties
     let mut properties = BTreeMap::new();
 
@@ -269,7 +95,12 @@ fn build_schema(questions: Vec<String>) -> Schema {
         "trigger".to_string(),
         Schema {
             schema_type: Some(Type::String),
-            enum_values: Some(questions),
+            enum_values: Some(
+                questions
+                    .iter()
+                    .map(|item: &Question| item.content.to_string())
+                    .collect::<Vec<String>>(),
+            ),
             description: Some("The type of content warning".to_string()),
             ..Default::default()
         },
@@ -367,11 +198,15 @@ use futures::{StreamExt, stream};
 use opensubs::{Filters, Language, OrderBy, Response, SearchBy};
 use tokio::io::AsyncWriteExt;
 
+use crate::questions::{PROMPT, QUESTIONS, Question};
+
+#[derive(Serialize, Deserialize)]
 enum MediaType {
     Movie,
     Show(u32), // 3- or 4-digit episode code (e.g., 101 -> S01E01, 1001 -> S10E01)
 }
 
+#[derive(Serialize, Deserialize)]
 struct Script {
     report: gemini_rs::types::Part,
     name: String,
@@ -390,7 +225,7 @@ const LIMIT: u32 = 0;
 // list_files(Path) -> eyre::Result<Vec<PathBuf>>
 // extract_text(path: PathBuf) -> eyre::Result<String>
 
-pub async fn run(source: TriggerSource, client: &mut Chat<Text>) -> Result<Vec<Script>> {
+pub async fn run(client: &mut Chat<Text>) -> Result<Vec<Script>> {
     // Stage 0: enumerate files
     let mut available_scripts = list_files(Path::new(SCRIPT_DIRECTORY))?;
     if available_scripts.is_empty() {
@@ -435,7 +270,7 @@ pub async fn run(source: TriggerSource, client: &mut Chat<Text>) -> Result<Vec<S
              type, determine if it occurs and provide context, regardless if \
              the answer is No or not:\n\n{}\n\nReturn a JSON array with entries \
              for each relevant warning found.{}",
-            item.document_text, source.global_prompt
+            item.document_text, PROMPT
         );
 
         let response = query_for_triggers(client, &prompt).await?;
@@ -508,7 +343,6 @@ async fn prepare_item(script_path: PathBuf) -> Result<Prepared> {
     })
 }
 
-// -------------------------------------------------------------------------------------------------
 // Filename parsing
 // Examples:
 //   - ".../euphoria-101-pilot-2019.pdf" -> Show(101), title="euphoria", year=Some(2019)
@@ -840,11 +674,16 @@ async fn main() -> Result<(), eyre::Error> {
 
     let markdown = include_str!("../questions.md");
 
-    let source = parse_questions(markdown)?;
+    let response_schema = build_schema(QUESTIONS);
 
-    let response_schema = build_schema(source.questions.clone());
+    let mut client = configure_client(client, response_schema);
 
-    configure_client(client, response_schema);
+    let results = run(&mut client).await?;
+
+    for result in results {
+        let json = serde_json::to_string_pretty(&result)?;
+        std::fs::write("test.json", json)?;
+    }
 
     // // Configuration
     // let subtitle_path = PathBuf::from(
