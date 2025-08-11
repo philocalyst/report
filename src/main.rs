@@ -736,8 +736,8 @@ async fn main() -> Result<(), eyre::Error> {
         match process_prepared_item(&mut client, prepared_item).await {
             Ok(script) => {
                 info!("Added models response to the queue");
-                let file_path: String = format!("{}.json", script.name.to_kebab_case());
                 let json: String = serde_json::to_string_pretty(&script)?;
+                let file_path = name_for_title(&script.name);
                 std::fs::write(file_path, json)?;
             }
             Err(e) => {
@@ -747,4 +747,8 @@ async fn main() -> Result<(), eyre::Error> {
     }
 
     Ok(())
+}
+
+fn name_for_title(title: &str) -> String {
+    format!("{}.json", title.to_kebab_case())
 }
