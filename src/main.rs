@@ -531,29 +531,49 @@ async fn find_and_download_best_subtitle(
     dest_srt: &Path,
 ) -> Result<()> {
     // Configure filters: English, order by Downloads, include year for movies
-    let mut f = Filters::default()
+    let mut filters = Filters::default()
         .languages(&[Language::English])
         .order_by(OrderBy::Downloads);
 
     if let Some(y) = year {
-        f = f.year(y);
+        filters = filters.year(y);
     }
-    let filters = f.build();
+
+    info!("Searching for subtitiles with the query: {}", query_text);
+
+    let filters = filters.build();
 
     // First search pass
-    let resp = opensubs::search(SearchBy::MovieAndFilter(query_text, filters))
-        .await
-        .unwrap();
+
+    let resp = timeout(
+        Duration::from_secs(10),
+        opensubs::search(SearchBy::MovieAndFilter(query_text, filters)),
+    )
+    .await
+    .map_err(|_| eyre!("subtitle search timed out"))?;
+
+    let resp = match resp {
+        Ok(response) => response,
+        Err(error) => return Err(eyre!(error.to_string())),
+    };
 
     // Resolve to a list of subtitles
     let subs = match resp {
         Response::Movie(movies) => {
             // Choose the top movie (already ordered by Downloads)
             if let Some(movie) = movies.first() {
-                let subs_resp = opensubs::search(SearchBy::Url(&movie.subtitles_link)).await;
-                match subs_resp.unwrap() {
-                    Response::Subtitle(page, subs) => subs,
-                    _ => Vec::new(),
+                let subs_resp = tokio::time::timeout(
+                    Duration::from_secs(10),
+                    opensubs::search(SearchBy::Url(&movie.subtitles_link)),
+                )
+                .await
+                .map_err(|_| eyre!("subtitle detail fetch timed out"))?;
+                match subs_resp {
+                    Ok(response) => match response {
+                        Response::Subtitle(_, subs) => subs,
+                        _ => Vec::new(),
+                    },
+                    Err(error) => return Err(eyre!(format!("{:?}", error))),
                 }
             } else {
                 Vec::new()
@@ -572,6 +592,8 @@ async fn find_and_download_best_subtitle(
     // The crate exposes a "subtitle download link." The field name is `download`.
     // If the crate uses a different field (e.g., download_link), change here.
     let download_url = &best.download_link;
+
+    info!("Downloading subtitle from {download_url} to {dest_srt:?}");
 
     download_subtitle(download_url, dest_srt)
         .await
@@ -592,6 +614,7 @@ async fn download_subtitle(download_url: &str, dest_srt: &Path) -> Result<()> {
 
     let bytes = res.bytes().await?;
     if looks_like_zip(&bytes) {
+        info!("Determined to be a zip file, extracting");
         // Extract first .srt (or .sub) entry to dest_srt; fall back to .zip on failure
         let dest = dest_srt.to_path_buf();
         tokio::task::spawn_blocking(move || extract_zip_first_subtitle(&bytes, &dest))
