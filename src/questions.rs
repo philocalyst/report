@@ -40,8 +40,10 @@ pub enum Trigger {
     PersonLeavesWithoutCommunication,
     PersonAbductsAnimal,
     ParentalFigureAbandonsChild,
+    CharacterExpressesFeelingsOfAbandonment,
     AbusedCharacterForgivesAbuser,
     CharacterManipulatesPerceptionOfReality,
+    CharacterManipulatesUsingGuiltOrEmotionalBlackmail,
     AbusedCharacterBecomesAbuser,
     CharacterPersistentlyHarasses,
     CharacterHarmsChild,
@@ -71,6 +73,10 @@ pub enum Trigger {
     BullyPhysicallyAssaultsAnother,
     CharacterCoversMouth,
     CharactersMentionRape,
+    CharacterThreatensAnotherWithHarm,
+    CharacterAttemptToPhysicallyAssaultButFail,
+    CharacterThreatensAnotherWithWeapon,
+    CharacterVerballyAssaultedOrThreatened,
     CharacterDiesFromBeingCrushed,
     CharacterExperiencesGenitalTraumaOrMutilation,
     CharactersHeadGetsSquashed,
@@ -80,7 +86,7 @@ pub enum Trigger {
     CharacterGetsStabbed,
     CharacterGetsChoked,
     CharactersConsumeHumanFlesh,
-    CharacterUndergoesGrotesqueTransformation,
+    CharactersBodyUndergoesGrotesqueTransformation,
     CharacterExperiencesMutilationToEyes,
     CharactersExperienceBoneDislocations,
     GraphicAndExcessiveDepictionOfBloodAndInjuryAppears,
@@ -100,6 +106,13 @@ pub enum Trigger {
     CharacterEngagesInSelfHarmThroughShavingOrCutting,
     CharacterExperiencesSeizure,
     CharacterDiesByHanging,
+    CharacterGoesIntoShock,
+    CharacterIsImpaled,
+    CharacterLosesLimb,
+    DepictionsOfInternalInjuries,
+    CharacterSuffersSignificantBloodLoss,
+    CharacterIsPoisoned,
+    CharacterExperiencesLossOfHearingOrSight,
     DepictionOfMinorCharacterContainsSexualElements,
     CharacterAbductsInfant,
     ChildCharacterDies,
@@ -107,8 +120,17 @@ pub enum Trigger {
     CharacterVoluntarilySacrificesLife,
     CharacterDies,
     NonHumanCharacterDies,
-    CharactersUseASlur,
+    ChildCharacterExhibitsDistressOrFear,
+    ChildCharacterSeparatedFromCaregiver,
+    ChildCharacterPutInDangerousSituation,
+    ChildrenDepictedInUnsafeOrNeglectfulEnvironments,
+    CharactersUseSlur,
     CharacterExperiencesDrugOverdose,
+    CharactersExhibitAgeism,
+    CharactersExhibitClassism,
+    CharactersExhibitAbleism,
+    DiscriminationBasedOnNationalityOrOrigin,
+    DepictionsOfSystemicDiscrimination,
     ParentalFigureDies,
     CharacterEngagesInInfidelity,
     CharacterDestroysChildsToy,
@@ -122,17 +144,21 @@ pub enum Trigger {
     CharacterAppearsInShowerScene,
     GhostCharactersAppear,
     SuddenAndUnexpectedFrightsOccur,
+    CreepyOrUnsettlingSoundsOccur,
+    PsychologicalHorrorElementsAppear,
+    DisturbingOrUnsettlingVisualsAppear,
+    CharacterStalkedOrPursued,
     CharacterWetsOrSoilsThemselves,
     CharacterFarts,
     CharacterConsumesAnotherCharacter,
     CharacterVomits,
     CharacterDefecatesOnScreen,
     CharacterSpits,
-    DepictionsOfHistoricalTragedy,
+    DepictionsOfSeptember11thAttacksAppear,
     ContentGlorifiesOrPromotesLawEnforcement,
     CharacterExperiencesIncarceration,
+    BisexualCharacterEngagesInInfidelity,
     TransPersonCharacterReceivesPredatoryDepiction,
-    CharactersUseTransphobicSlurs,
     CharactersReferToTransPersonByPreviousName,
     CharactersRevealLgbtPersonCharacterSexualOrientationOrGenderIdentityWithoutConsent,
     CharactersUseIncorrectGenderPronounsOrTerms,
@@ -140,28 +166,47 @@ pub enum Trigger {
     LgbtPersonCharacterDies,
     CharactersUseHatefulOrDiscriminatoryLanguage,
     CharactersWearBlackface,
+    QueerCharacterOutedWithoutConsent,
     SignificantAgeDifferenceExistsInRelationship,
     DemonsOrDepictionsOfHellAppear,
     CharactersDiscussReligion,
+    ReligiousRitualsOrCeremoniesDepicted,
+    CharacterConvertedOrPressuredIntoReligion,
+    ReligiousSymbolsOrArtifactsDepictedNegatively,
     ContentContainsSexuallySuggestiveOrExplicitMaterial,
     CharacterExperiencesFirstSexualIntercourse,
     ContentFeaturesBDSM,
     CharactersEngageInIncestuousRelationships,
     CharactersAppearNude,
     ContentPortraysCharacterAsObjectOfSexualDesire,
-    ContentFeaturesSexualActivityBetweenHumanAndAnimal,
+    Beastality,
+    CharacterEngagesInProstitutionOrSexWork,
+    InstancesOfSexualHarassmentNonAssault,
+    DepictionOfNonConsensualSexualActivityImplied,
+    SexualReferencesOrInnuendosMade,
     CharactersRidiculeMaleCharacterForCrying,
     CharacterExperiencesStroke,
     CharacterLivesWithChronicIllness,
     CharacterExperiencesDementiaOrAlzheimersDisease,
     CharacterSuffersFromTerminalIllness,
+    CharacterContagiousOrQuarantined,
+    DepictionsOfMedicalEmergencies,
     ContentPromotesConservativeThemes,
     CharactersDiscussOrDebateExistentialism,
     CharactersMockObesity,
     CharacterIsExperiencingHomelessness,
+    CharacterExperiencesWithdrawalSymptoms,
+    DepictionsOfDrugManufacturing,
+    DrugDealingOrDistributionDepicted,
+    DrugParaphernaliaShown,
+    CharacterEncouragesAnotherToUseDrugs,
     CharactersRevealTruthAboutSantaClaus,
     AdditionalScenesAppearAfterMainCredits,
     StoryConcludesWithUnhappyEnding,
+    StoryFeaturesMajorPlotTwist,
+    StoryContainsAmbiguousEnding,
+    UnreliableNarratorsAppear,
+    StoryContainsTimeTravelOrAlternateRealities,
     CarHitsCharacter,
     TransportationVehicleCrash,
     CarHonksOrTiresScreech,
@@ -169,6 +214,27 @@ pub enum Trigger {
     CharacterDrowns,
     BloodOrGoreAppears,
     GunViolenceOccurs,
+    DepictionsOfLargeScaleNaturalDisasters,
+    CharacterIntentionallyUsesVehicleAsWeapon,
+    CharacterTrappedInVehicle,
+    UnarmedCombatOrHandToHandFightingOccur,
+    DepictionOfMassViolenceOrRiot,
+    RomanticBreakupOrDivorceDepicted,
+    ArgumentsOrConflictsWithinFamily,
+    AdoptionOrFosterCareDepicted,
+    CharacterDisownedByFamily,
+    StrainedOrHostileRelationshipsDepicted,
+    CharactersExperienceUnrequitedLove,
+    PoliceBrutalityDepicted,
+    FalseArrestsOrUnjustIncarcerationsDepicted,
+    DisturbingMedicalProceduresDepicted,
+    DepictionsOfExtremeHygieneIssues,
+    DepictionOfCharacterGrievingLoss,
+    CharacterExperiencesFlashbackRelatedToTrauma,
+    MythologicalCreaturesAppear,
+    MagicalAbilitiesOrSpellsAppear,
+    InstancesOfUnexplainedPhenomena,
+    CharacterExpressSymptomsOfPtsd,
 }
 
 impl Trigger {
@@ -186,6 +252,10 @@ impl Trigger {
                 category: Category::Abandonment,
                 content: "Does a parental figure abandon a child character?",
             },
+            Trigger::CharacterExpressesFeelingsOfAbandonment => Question {
+                category: Category::Abandonment,
+                content: "Does a character express feelings of abandonment?",
+            },
             Trigger::AbusedCharacterForgivesAbuser => Question {
                 category: Category::Abuse,
                 content: "Does an abused character forgive the individual who abused them?",
@@ -193,6 +263,10 @@ impl Trigger {
             Trigger::CharacterManipulatesPerceptionOfReality => Question {
                 category: Category::Abuse,
                 content: "Does a character manipulate another character's perception of reality?",
+            },
+            Trigger::CharacterManipulatesUsingGuiltOrEmotionalBlackmail => Question {
+                category: Category::Abuse,
+                content: "Does a character manipulate another using guilt or emotional blackmail?",
             },
             Trigger::AbusedCharacterBecomesAbuser => Question {
                 category: Category::Abuse,
@@ -310,6 +384,22 @@ impl Trigger {
                 category: Category::Trauma,
                 content: "Do characters mention rape?",
             },
+            Trigger::CharacterThreatensAnotherWithHarm => Question {
+                category: Category::Abuse,
+                content: "Does a character threaten another with harm?",
+            },
+            Trigger::CharacterAttemptToPhysicallyAssaultButFail => Question {
+                category: Category::Assault,
+                content: "Does a character attempt to physically assault another but fail?",
+            },
+            Trigger::CharacterThreatensAnotherWithWeapon => Question {
+                category: Category::Assault,
+                content: "Does a character threaten another with a weapon?",
+            },
+            Trigger::CharacterVerballyAssaultedOrThreatened => Question {
+                category: Category::Assault,
+                content: "Is a character verbally assaulted/threatened?",
+            },
             Trigger::CharacterDiesFromBeingCrushed => Question {
                 category: Category::BodilyHarm,
                 content: "Does a character die from being crushed?",
@@ -346,7 +436,7 @@ impl Trigger {
                 category: Category::BodilyHarm,
                 content: "Do characters consume human flesh?",
             },
-            Trigger::CharacterUndergoesGrotesqueTransformation => Question {
+            Trigger::CharactersBodyUndergoesGrotesqueTransformation => Question {
                 category: Category::BodilyHarm,
                 content: "Does a character's body undergo grotesque transformation?",
             },
@@ -426,6 +516,34 @@ impl Trigger {
                 category: Category::BodilyHarm,
                 content: "Does a character die by hanging?",
             },
+            Trigger::CharacterGoesIntoShock => Question {
+                category: Category::BodilyHarm,
+                content: "Does a character go into shock?",
+            },
+            Trigger::CharacterIsImpaled => Question {
+                category: Category::BodilyHarm,
+                content: "Is a character impaled?",
+            },
+            Trigger::CharacterLosesLimb => Question {
+                category: Category::BodilyHarm,
+                content: "Does a character lose a limb (without it being a formal 'amputation')?",
+            },
+            Trigger::DepictionsOfInternalInjuries => Question {
+                category: Category::BodilyHarm,
+                content: "Are there depictions of internal injuries?",
+            },
+            Trigger::CharacterSuffersSignificantBloodLoss => Question {
+                category: Category::BodilyHarm,
+                content: "Does a character suffer from significant blood loss (without it being 'graphic and excessive')?",
+            },
+            Trigger::CharacterIsPoisoned => Question {
+                category: Category::BodilyHarm,
+                content: "Is a character poisoned?",
+            },
+            Trigger::CharacterExperiencesLossOfHearingOrSight => Question {
+                category: Category::BodilyHarm,
+                content: "Does a character experience a loss of hearing or sight?",
+            },
             Trigger::DepictionOfMinorCharacterContainsSexualElements => Question {
                 category: Category::Children,
                 content: "Does the depiction of a minor character contain sexual elements?",
@@ -454,13 +572,49 @@ impl Trigger {
                 category: Category::BodilyHarm,
                 content: "Does a non-human character die?",
             },
-            Trigger::CharactersUseASlur => Question {
+            Trigger::ChildCharacterExhibitsDistressOrFear => Question {
+                category: Category::Children,
+                content: "Does a child character exhibit distress or fear?",
+            },
+            Trigger::ChildCharacterSeparatedFromCaregiver => Question {
+                category: Category::Children,
+                content: "Is a child character separated from their primary caregiver?",
+            },
+            Trigger::ChildCharacterPutInDangerousSituation => Question {
+                category: Category::Children,
+                content: "Is a child character put in a dangerous situation?",
+            },
+            Trigger::ChildrenDepictedInUnsafeOrNeglectfulEnvironments => Question {
+                category: Category::Children,
+                content: "Are children depicted in unsafe or neglectful environments?",
+            },
+            Trigger::CharactersUseSlur => Question {
                 category: Category::Discrimination,
                 content: "Do characters use any slurs?",
             },
             Trigger::CharacterExperiencesDrugOverdose => Question {
                 category: Category::Drugs,
                 content: "Does a character experience a drug overdose?",
+            },
+            Trigger::CharactersExhibitAgeism => Question {
+                category: Category::Discrimination,
+                content: "Do characters exhibit ageism?",
+            },
+            Trigger::CharactersExhibitClassism => Question {
+                category: Category::Discrimination,
+                content: "Do characters exhibit classism?",
+            },
+            Trigger::CharactersExhibitAbleism => Question {
+                category: Category::Discrimination,
+                content: "Do characters exhibit ableism?",
+            },
+            Trigger::DiscriminationBasedOnNationalityOrOrigin => Question {
+                category: Category::Discrimination,
+                content: "Is there discrimination based on nationality or origin?",
+            },
+            Trigger::DepictionsOfSystemicDiscrimination => Question {
+                category: Category::Discrimination,
+                content: "Are there depictions of systemic discrimination?",
             },
             Trigger::ParentalFigureDies => Question {
                 category: Category::Family,
@@ -514,6 +668,22 @@ impl Trigger {
                 category: Category::Fear,
                 content: "Do sudden and unexpected frights occur?",
             },
+            Trigger::CreepyOrUnsettlingSoundsOccur => Question {
+                category: Category::Fear,
+                content: "Do creepy or unsettling sounds occur?",
+            },
+            Trigger::PsychologicalHorrorElementsAppear => Question {
+                category: Category::Fear,
+                content: "Are there psychological horror elements?",
+            },
+            Trigger::DisturbingOrUnsettlingVisualsAppear => Question {
+                category: Category::Fear,
+                content: "Do disturbing or unsettling visuals appear?",
+            },
+            Trigger::CharacterStalkedOrPursued => Question {
+                category: Category::Fear,
+                content: "Is a character stalked or pursued?",
+            },
             Trigger::CharacterWetsOrSoilsThemselves => Question {
                 category: Category::Gross,
                 content: "Does a character wet or soil themselves?",
@@ -538,9 +708,9 @@ impl Trigger {
                 category: Category::Gross,
                 content: "Does a character spit?",
             },
-            Trigger::DepictionsOfHistoricalTragedy => Question {
+            Trigger::DepictionsOfSeptember11thAttacksAppear => Question {
                 category: Category::Tragedy,
-                content: "Do depictions of a major historical tragedy appear?",
+                content: "Do depictions of the September 11th attacks appear?",
             },
             Trigger::ContentGlorifiesOrPromotesLawEnforcement => Question {
                 category: Category::LawEnforcement,
@@ -550,17 +720,25 @@ impl Trigger {
                 category: Category::LawEnforcement,
                 content: "Does a character experience incarceration?",
             },
+            Trigger::PoliceBrutalityDepicted => Question {
+                category: Category::LawEnforcement,
+                content: "Is police brutality depicted?",
+            },
+            Trigger::FalseArrestsOrUnjustIncarcerationsDepicted => Question {
+                category: Category::LawEnforcement,
+                content: "Are false arrests or unjust incarcerations depicted?",
+            },
+            Trigger::BisexualCharacterEngagesInInfidelity => Question {
+                category: Category::Queer,
+                content: "Does a bisexual character engage in infidelity?",
+            },
             Trigger::TransPersonCharacterReceivesPredatoryDepiction => Question {
                 category: Category::Queer,
                 content: "Does a trans person character receive a predatory depiction?",
             },
-            Trigger::CharactersUseTransphobicSlurs => Question {
-                category: Category::Queer,
-                content: "Do characters use transphobic slurs?",
-            },
             Trigger::CharactersReferToTransPersonByPreviousName => Question {
                 category: Category::Queer,
-                content: "Do characters refer to a trans person character by their previous name?",
+                content: "Do characters refer to a trans person character by their dead name?",
             },
             Trigger::CharactersRevealLgbtPersonCharacterSexualOrientationOrGenderIdentityWithoutConsent => Question {
                 category: Category::Queer,
@@ -586,6 +764,10 @@ impl Trigger {
                 category: Category::Discrimination,
                 content: "Do characters wear blackface?",
             },
+            Trigger::QueerCharacterOutedWithoutConsent => Question {
+                category: Category::Queer,
+                content: "Is a queer character outed without their consent?",
+            },
             Trigger::SignificantAgeDifferenceExistsInRelationship => Question {
                 category: Category::Relationships,
                 content: "Does a significant age difference exist between characters in a relationship?",
@@ -597,6 +779,18 @@ impl Trigger {
             Trigger::CharactersDiscussReligion => Question {
                 category: Category::Religion,
                 content: "Do characters discuss religion?",
+            },
+            Trigger::ReligiousRitualsOrCeremoniesDepicted => Question {
+                category: Category::Religion,
+                content: "Are religious rituals or ceremonies depicted?",
+            },
+            Trigger::CharacterConvertedOrPressuredIntoReligion => Question {
+                category: Category::Religion,
+                content: "Is a character converted or pressured into a religion?",
+            },
+            Trigger::ReligiousSymbolsOrArtifactsDepictedNegatively => Question {
+                category: Category::Religion,
+                content: "Are religious symbols or artifacts depicted in a negative light?",
             },
             Trigger::ContentContainsSexuallySuggestiveOrExplicitMaterial => Question {
                 category: Category::Sex,
@@ -622,9 +816,25 @@ impl Trigger {
                 category: Category::Sex,
                 content: "Does the content portray a character as an object of sexual desire?",
             },
-            Trigger::ContentFeaturesSexualActivityBetweenHumanAndAnimal => Question {
+            Trigger::Beastality => Question {
                 category: Category::Sex,
                 content: "Does the content feature sexual activity between a human and an animal?",
+            },
+            Trigger::CharacterEngagesInProstitutionOrSexWork => Question {
+                category: Category::Sex,
+                content: "Does a character engage in prostitution or sex work?",
+            },
+            Trigger::InstancesOfSexualHarassmentNonAssault => Question {
+                category: Category::Sex,
+                content: "Are there instances of sexual harassment (non-assault)?",
+            },
+            Trigger::DepictionOfNonConsensualSexualActivityImplied => Question {
+                category: Category::Sex,
+                content: "Is there depiction of non-consensual sexual activity (implied, not explicit assault)?",
+            },
+            Trigger::SexualReferencesOrInnuendosMade => Question {
+                category: Category::Sex,
+                content: "Are sexual references or innuendos made?",
             },
             Trigger::CharactersRidiculeMaleCharacterForCrying => Question {
                 category: Category::Discrimination,
@@ -646,6 +856,14 @@ impl Trigger {
                 category: Category::Sickness,
                 content: "Does a character suffer from a terminal illness?",
             },
+            Trigger::CharacterContagiousOrQuarantined => Question {
+                category: Category::Sickness,
+                content: "Is a character contagious or quarantined?",
+            },
+            Trigger::DepictionsOfMedicalEmergencies => Question {
+                category: Category::Sickness,
+                content: "Are there depictions of medical emergencies?",
+            },
             Trigger::ContentPromotesConservativeThemes => Question {
                 category: Category::Political,
                 content: "Does the content promote conservative themes (abortion, anti-immigration, etc.)",
@@ -662,6 +880,26 @@ impl Trigger {
                 category: Category::Social,
                 content: "Is a character experiencing homelessness?",
             },
+            Trigger::CharacterExperiencesWithdrawalSymptoms => Question {
+                category: Category::Drugs,
+                content: "Does a character experience withdrawal symptoms?",
+            },
+            Trigger::DepictionsOfDrugManufacturing => Question {
+                category: Category::Drugs,
+                content: "Are there depictions of drug manufacturing?",
+            },
+            Trigger::DrugDealingOrDistributionDepicted => Question {
+                category: Category::Drugs,
+                content: "Is drug dealing or distribution depicted?",
+            },
+            Trigger::DrugParaphernaliaShown => Question {
+                category: Category::Drugs,
+                content: "Is drug paraphernalia shown?",
+            },
+            Trigger::CharacterEncouragesAnotherToUseDrugs => Question {
+                category: Category::Drugs,
+                content: "Does a character encourage another to use drugs?",
+            },
             Trigger::CharactersRevealTruthAboutSantaClaus => Question {
                 category: Category::Plot,
                 content: "Do characters reveal the truth about Santa Claus (or similar figures)?",
@@ -674,6 +912,22 @@ impl Trigger {
                 category: Category::Plot,
                 content: "Does the story conclude with an unhappy ending?",
             },
+            Trigger::StoryFeaturesMajorPlotTwist => Question {
+                category: Category::Plot,
+                content: "Does the story feature a major plot twist?",
+            },
+            Trigger::StoryContainsAmbiguousEnding => Question {
+                category: Category::Plot,
+                content: "Does the story contain an ambiguous ending?",
+            },
+            Trigger::UnreliableNarratorsAppear => Question {
+                category: Category::Plot,
+                content: "Are there unreliable narrators?",
+            },
+            Trigger::StoryContainsTimeTravelOrAlternateRealities => Question {
+                category: Category::Plot,
+                content: "Does the story contain time travel or alternate realities?",
+            },
             Trigger::CarHitsCharacter => Question {
                 category: Category::Vehicular,
                 content: "Does a car hit a character?",
@@ -685,6 +939,18 @@ impl Trigger {
             Trigger::CarHonksOrTiresScreech => Question {
                 category: Category::Vehicular,
                 content: "Does a car honk or do tires screech?",
+            },
+            Trigger::DepictionsOfLargeScaleNaturalDisasters => Question {
+                category: Category::Tragedy,
+                content: "Are there depictions of large-scale natural disasters?",
+            },
+            Trigger::CharacterIntentionallyUsesVehicleAsWeapon => Question {
+                category: Category::Vehicular,
+                content: "Does a character intentionally use a vehicle as a weapon?",
+            },
+            Trigger::CharacterTrappedInVehicle => Question {
+                category: Category::Vehicular,
+                content: "Is a character trapped in a vehicle?",
             },
             Trigger::NuclearExplosionOccurs => Question {
                 category: Category::Violence,
@@ -702,6 +968,70 @@ impl Trigger {
                 category: Category::Violence,
                 content: "Does gun violence occur?",
             },
+            Trigger::UnarmedCombatOrHandToHandFightingOccur => Question {
+                category: Category::Violence,
+                content: "Does unarmed combat or hand-to-hand fighting occur?",
+            },
+            Trigger::DepictionOfMassViolenceOrRiot => Question {
+                category: Category::Violence,
+                content: "Is there a depiction of mass violence or riot?",
+            },
+            Trigger::RomanticBreakupOrDivorceDepicted => Question {
+                category: Category::Relationships,
+                content: "Is there depiction of romantic breakup or divorce?",
+            },
+            Trigger::ArgumentsOrConflictsWithinFamily => Question {
+                category: Category::Family,
+                content: "Are there arguments or conflicts within a family?",
+            },
+            Trigger::AdoptionOrFosterCareDepicted => Question {
+                category: Category::Family,
+                content: "Is there adoption or foster care depicted?",
+            },
+            Trigger::CharacterDisownedByFamily => Question {
+                category: Category::Family,
+                content: "Is a character disowned by their family?",
+            },
+            Trigger::StrainedOrHostileRelationshipsDepicted => Question {
+                category: Category::Relationships,
+                content: "Are there strained or hostile relationships depicted?",
+            },
+            Trigger::CharactersExperienceUnrequitedLove => Question {
+                category: Category::Relationships,
+                content: "Do characters experience unrequited love?",
+            },
+            Trigger::CharacterExperiencesFlashbackRelatedToTrauma => Question {
+                category: Category::Trauma,
+                content: "Does a character experience a flashback related to trauma?",
+            },
+            Trigger::CharacterExpressSymptomsOfPtsd => Question {
+                category: Category::Trauma,
+                content: "Does a character express symptoms of PTSD?",
+            },
+            Trigger::DepictionOfCharacterGrievingLoss => Question {
+                category: Category::Trauma,
+                content: "Is there a depiction of a character grieving a loss?",
+            },
+            Trigger::MagicalAbilitiesOrSpellsAppear => Question {
+                category: Category::Supernatural,
+                content: "Do magical abilities or spells appear?",
+            },
+            Trigger::MythologicalCreaturesAppear => Question {
+                category: Category::Supernatural,
+                content: "Do mythological creatures appear?",
+            },
+            Trigger::InstancesOfUnexplainedPhenomena => Question {
+                category: Category::Supernatural,
+                content: "Are there instances of unexplained phenomena?",
+            },
+            Trigger::DisturbingMedicalProceduresDepicted => Question {
+                category: Category::Gross,
+                content: "Are there disturbing medical procedures depicted?",
+            },
+            Trigger::DepictionsOfExtremeHygieneIssues => Question {
+                category: Category::Gross,
+                content: "Are there depictions of extreme hygiene issues?",
+            },
         }
     }
 }
@@ -717,9 +1047,15 @@ impl FromStr for Trigger {
             }
             "PersonAbductsAnimal" => Ok(Trigger::PersonAbductsAnimal),
             "ParentalFigureAbandonsChild" => Ok(Trigger::ParentalFigureAbandonsChild),
+            "CharacterExpressesFeelingsOfAbandonment" => {
+                Ok(Trigger::CharacterExpressesFeelingsOfAbandonment)
+            }
             "AbusedCharacterForgivesAbuser" => Ok(Trigger::AbusedCharacterForgivesAbuser),
             "CharacterManipulatesPerceptionOfReality" => {
                 Ok(Trigger::CharacterManipulatesPerceptionOfReality)
+            }
+            "CharacterManipulatesUsingGuiltOrEmotionalBlackmail" => {
+                Ok(Trigger::CharacterManipulatesUsingGuiltOrEmotionalBlackmail)
             }
             "AbusedCharacterBecomesAbuser" => Ok(Trigger::AbusedCharacterBecomesAbuser),
             "CharacterPersistentlyHarasses" => Ok(Trigger::CharacterPersistentlyHarasses),
@@ -778,6 +1114,16 @@ impl FromStr for Trigger {
             "BullyPhysicallyAssaultsAnother" => Ok(Trigger::BullyPhysicallyAssaultsAnother),
             "CharacterCoversMouth" => Ok(Trigger::CharacterCoversMouth),
             "CharactersMentionRape" => Ok(Trigger::CharactersMentionRape),
+            "CharacterThreatensAnotherWithHarm" => Ok(Trigger::CharacterThreatensAnotherWithHarm),
+            "CharacterAttemptToPhysicallyAssaultButFail" => {
+                Ok(Trigger::CharacterAttemptToPhysicallyAssaultButFail)
+            }
+            "CharacterThreatensAnotherWithWeapon" => {
+                Ok(Trigger::CharacterThreatensAnotherWithWeapon)
+            }
+            "CharacterVerballyAssaultedOrThreatened" => {
+                Ok(Trigger::CharacterVerballyAssaultedOrThreatened)
+            }
             "CharacterDiesFromBeingCrushed" => Ok(Trigger::CharacterDiesFromBeingCrushed),
             "CharacterExperiencesGenitalTraumaOrMutilation" => {
                 Ok(Trigger::CharacterExperiencesGenitalTraumaOrMutilation)
@@ -791,8 +1137,8 @@ impl FromStr for Trigger {
             "CharacterGetsStabbed" => Ok(Trigger::CharacterGetsStabbed),
             "CharacterGetsChoked" => Ok(Trigger::CharacterGetsChoked),
             "CharactersConsumeHumanFlesh" => Ok(Trigger::CharactersConsumeHumanFlesh),
-            "CharacterUndergoesGrotesqueTransformationOrInjury" => {
-                Ok(Trigger::CharacterUndergoesGrotesqueTransformation)
+            "CharactersBodyUndergoesGrotesqueTransformationOrInjury" => {
+                Ok(Trigger::CharactersBodyUndergoesGrotesqueTransformation)
             }
             "CharacterExperiencesMutilationToEyes" => {
                 Ok(Trigger::CharacterExperiencesMutilationToEyes)
@@ -829,6 +1175,17 @@ impl FromStr for Trigger {
             }
             "CharacterExperiencesSeizure" => Ok(Trigger::CharacterExperiencesSeizure),
             "CharacterDiesByHanging" => Ok(Trigger::CharacterDiesByHanging),
+            "CharacterGoesIntoShock" => Ok(Trigger::CharacterGoesIntoShock),
+            "CharacterIsImpaled" => Ok(Trigger::CharacterIsImpaled),
+            "CharacterLosesLimb" => Ok(Trigger::CharacterLosesLimb),
+            "DepictionsOfInternalInjuries" => Ok(Trigger::DepictionsOfInternalInjuries),
+            "CharacterSuffersSignificantBloodLoss" => {
+                Ok(Trigger::CharacterSuffersSignificantBloodLoss)
+            }
+            "CharacterIsPoisoned" => Ok(Trigger::CharacterIsPoisoned),
+            "CharacterExperiencesLossOfHearingOrSight" => {
+                Ok(Trigger::CharacterExperiencesLossOfHearingOrSight)
+            }
             "DepictionOfMinorCharacterContainsSexualElements" => {
                 Ok(Trigger::DepictionOfMinorCharacterContainsSexualElements)
             }
@@ -840,8 +1197,29 @@ impl FromStr for Trigger {
             }
             "CharacterDies" => Ok(Trigger::CharacterDies),
             "NonHumanCharacterDies" => Ok(Trigger::NonHumanCharacterDies),
-            "CharactersUseASlur" => Ok(Trigger::CharactersUseASlur),
+            "ChildCharacterExhibitsDistressOrFear" => {
+                Ok(Trigger::ChildCharacterExhibitsDistressOrFear)
+            }
+            "ChildCharacterSeparatedFromCaregiver" => {
+                Ok(Trigger::ChildCharacterSeparatedFromCaregiver)
+            }
+            "ChildCharacterPutInDangerousSituation" => {
+                Ok(Trigger::ChildCharacterPutInDangerousSituation)
+            }
+            "ChildrenDepictedInUnsafeOrNeglectfulEnvironments" => {
+                Ok(Trigger::ChildrenDepictedInUnsafeOrNeglectfulEnvironments)
+            }
+            "CharactersUseRSlur" => Ok(Trigger::CharactersUseSlur),
             "CharacterExperiencesDrugOverdose" => Ok(Trigger::CharacterExperiencesDrugOverdose),
+            "CharactersExhibitAgeism" => Ok(Trigger::CharactersExhibitAgeism),
+            "CharactersExhibitClassism" => Ok(Trigger::CharactersExhibitClassism),
+            "CharactersExhibitAbleism" => Ok(Trigger::CharactersExhibitAbleism),
+            "DiscriminationBasedOnNationalityOrOrigin" => {
+                Ok(Trigger::DiscriminationBasedOnNationalityOrOrigin)
+            }
+            "DepictionsOfSystemicDiscrimination" => {
+                Ok(Trigger::DepictionsOfSystemicDiscrimination)
+            }
             "ParentalFigureDies" => Ok(Trigger::ParentalFigureDies),
             "CharacterEngagesInInfidelity" => Ok(Trigger::CharacterEngagesInInfidelity),
             "CharacterDestroysChildsToy" => Ok(Trigger::CharacterDestroysChildsToy),
@@ -857,6 +1235,14 @@ impl FromStr for Trigger {
             "CharacterAppearsInShowerScene" => Ok(Trigger::CharacterAppearsInShowerScene),
             "GhostCharactersAppear" => Ok(Trigger::GhostCharactersAppear),
             "SuddenAndUnexpectedFrightsOccur" => Ok(Trigger::SuddenAndUnexpectedFrightsOccur),
+            "CreepyOrUnsettlingSoundsOccur" => Ok(Trigger::CreepyOrUnsettlingSoundsOccur),
+            "PsychologicalHorrorElementsAppear" => {
+                Ok(Trigger::PsychologicalHorrorElementsAppear)
+            }
+            "DisturbingOrUnsettlingVisualsAppear" => {
+                Ok(Trigger::DisturbingOrUnsettlingVisualsAppear)
+            }
+            "CharacterStalkedOrPursued" => Ok(Trigger::CharacterStalkedOrPursued),
             "CharacterWetsOrSoilsThemselves" => Ok(Trigger::CharacterWetsOrSoilsThemselves),
             "CharacterFarts" => Ok(Trigger::CharacterFarts),
             "CharacterConsumesAnotherCharacter" => {
@@ -865,8 +1251,8 @@ impl FromStr for Trigger {
             "CharacterVomits" => Ok(Trigger::CharacterVomits),
             "CharacterDefecatesOnScreen" => Ok(Trigger::CharacterDefecatesOnScreen),
             "CharacterSpits" => Ok(Trigger::CharacterSpits),
-            "DepictionsOfHistoricalTragedy" => {
-                Ok(Trigger::DepictionsOfHistoricalTragedy)
+            "DepictionsOfSeptember11thAttacksAppear" => {
+                Ok(Trigger::DepictionsOfSeptember11thAttacksAppear)
             }
             "ContentGlorifiesOrPromotesLawEnforcement" => {
                 Ok(Trigger::ContentGlorifiesOrPromotesLawEnforcement)
@@ -874,10 +1260,16 @@ impl FromStr for Trigger {
             "CharacterExperiencesIncarceration" => {
                 Ok(Trigger::CharacterExperiencesIncarceration)
             }
+            "PoliceBrutalityDepicted" => Ok(Trigger::PoliceBrutalityDepicted),
+            "FalseArrestsOrUnjustIncarcerationsDepicted" => {
+                Ok(Trigger::FalseArrestsOrUnjustIncarcerationsDepicted)
+            }
+            "BisexualCharacterEngagesInInfidelity" => {
+                Ok(Trigger::BisexualCharacterEngagesInInfidelity)
+            }
             "TransPersonCharacterReceivesPredatoryDepiction" => {
                 Ok(Trigger::TransPersonCharacterReceivesPredatoryDepiction)
             }
-            "CharactersUseTransphobicSlurs" => Ok(Trigger::CharactersUseTransphobicSlurs),
             "CharactersReferToTransPersonByPreviousName" => {
                 Ok(Trigger::CharactersReferToTransPersonByPreviousName)
             }
@@ -894,11 +1286,23 @@ impl FromStr for Trigger {
                 Ok(Trigger::CharactersUseHatefulOrDiscriminatoryLanguage)
             }
             "CharactersWearBlackface" => Ok(Trigger::CharactersWearBlackface),
+            "QueerCharacterOutedWithoutConsent" => {
+                Ok(Trigger::QueerCharacterOutedWithoutConsent)
+            }
             "SignificantAgeDifferenceExistsInRelationship" => {
                 Ok(Trigger::SignificantAgeDifferenceExistsInRelationship)
             }
             "DemonsOrDepictionsOfHellAppear" => Ok(Trigger::DemonsOrDepictionsOfHellAppear),
             "CharactersDiscussReligion" => Ok(Trigger::CharactersDiscussReligion),
+            "ReligiousRitualsOrCeremoniesDepicted" => {
+                Ok(Trigger::ReligiousRitualsOrCeremoniesDepicted)
+            }
+            "CharacterConvertedOrPressuredIntoReligion" => {
+                Ok(Trigger::CharacterConvertedOrPressuredIntoReligion)
+            }
+            "ReligiousSymbolsOrArtifactsDepictedNegatively" => {
+                Ok(Trigger::ReligiousSymbolsOrArtifactsDepictedNegatively)
+            }
             "ContentContainsSexuallySuggestiveOrExplicitMaterial" => {
                 Ok(Trigger::ContentContainsSexuallySuggestiveOrExplicitMaterial)
             }
@@ -914,8 +1318,18 @@ impl FromStr for Trigger {
                 Ok(Trigger::ContentPortraysCharacterAsObjectOfSexualDesire)
             }
             "ContentFeaturesSexualActivityBetweenHumanAndAnimal" => {
-                Ok(Trigger::ContentFeaturesSexualActivityBetweenHumanAndAnimal)
+                Ok(Trigger::Beastality)
             }
+            "CharacterEngagesInProstitutionOrSexWork" => {
+                Ok(Trigger::CharacterEngagesInProstitutionOrSexWork)
+            }
+            "InstancesOfSexualHarassmentNonAssault" => {
+                Ok(Trigger::InstancesOfSexualHarassmentNonAssault)
+            }
+            "DepictionOfNonConsensualSexualActivityImplied" => {
+                Ok(Trigger::DepictionOfNonConsensualSexualActivityImplied)
+            }
+            "SexualReferencesOrInnuendosMade" => Ok(Trigger::SexualReferencesOrInnuendosMade),
             "CharactersRidiculeMaleCharacterForCrying" => {
                 Ok(Trigger::CharactersRidiculeMaleCharacterForCrying)
             }
@@ -927,6 +1341,8 @@ impl FromStr for Trigger {
             "CharacterSuffersFromTerminalIllness" => {
                 Ok(Trigger::CharacterSuffersFromTerminalIllness)
             }
+            "CharacterContagiousOrQuarantined" => Ok(Trigger::CharacterContagiousOrQuarantined),
+            "DepictionsOfMedicalEmergencies" => Ok(Trigger::DepictionsOfMedicalEmergencies),
             "ContentPromotesConservativeThemes" => {
                 Ok(Trigger::ContentPromotesConservativeThemes)
             }
@@ -937,6 +1353,15 @@ impl FromStr for Trigger {
             "CharacterIsExperiencingHomelessness" => {
                 Ok(Trigger::CharacterIsExperiencingHomelessness)
             }
+            "CharacterExperiencesWithdrawalSymptoms" => {
+                Ok(Trigger::CharacterExperiencesWithdrawalSymptoms)
+            }
+            "DepictionsOfDrugManufacturing" => Ok(Trigger::DepictionsOfDrugManufacturing),
+            "DrugDealingOrDistributionDepicted" => Ok(Trigger::DrugDealingOrDistributionDepicted),
+            "DrugParaphernaliaShown" => Ok(Trigger::DrugParaphernaliaShown),
+            "CharacterEncouragesAnotherToUseDrugs" => {
+                Ok(Trigger::CharacterEncouragesAnotherToUseDrugs)
+            }
             "CharactersRevealTruthAboutSantaClaus" => {
                 Ok(Trigger::CharactersRevealTruthAboutSantaClaus)
             }
@@ -946,13 +1371,58 @@ impl FromStr for Trigger {
             "StoryConcludesWithUnhappyEnding" => {
                 Ok(Trigger::StoryConcludesWithUnhappyEnding)
             }
+            "StoryFeaturesMajorPlotTwist" => Ok(Trigger::StoryFeaturesMajorPlotTwist),
+            "StoryContainsAmbiguousEnding" => Ok(Trigger::StoryContainsAmbiguousEnding),
+            "UnreliableNarratorsAppear" => Ok(Trigger::UnreliableNarratorsAppear),
+            "StoryContainsTimeTravelOrAlternateRealities" => {
+                Ok(Trigger::StoryContainsTimeTravelOrAlternateRealities)
+            }
             "CarHitsCharacter" => Ok(Trigger::CarHitsCharacter),
             "TransportationVehicleCrash" => Ok(Trigger::TransportationVehicleCrash),
             "CarHonksOrTiresScreech" => Ok(Trigger::CarHonksOrTiresScreech),
+            "DepictionsOfLargeScaleNaturalDisasters" => {
+                Ok(Trigger::DepictionsOfLargeScaleNaturalDisasters)
+            }
+            "CharacterIntentionallyUsesVehicleAsWeapon" => {
+                Ok(Trigger::CharacterIntentionallyUsesVehicleAsWeapon)
+            }
+            "CharacterTrappedInVehicle" => Ok(Trigger::CharacterTrappedInVehicle),
             "NuclearExplosionOccurs" => Ok(Trigger::NuclearExplosionOccurs),
             "CharacterDrowns" => Ok(Trigger::CharacterDrowns),
             "BloodOrGoreAppears" => Ok(Trigger::BloodOrGoreAppears),
             "GunViolenceOccurs" => Ok(Trigger::GunViolenceOccurs),
+            "UnarmedCombatOrHandToHandFightingOccur" => {
+                Ok(Trigger::UnarmedCombatOrHandToHandFightingOccur)
+            }
+            "DepictionOfMassViolenceOrRiot" => Ok(Trigger::DepictionOfMassViolenceOrRiot),
+            "RomanticBreakupOrDivorceDepicted" => {
+                Ok(Trigger::RomanticBreakupOrDivorceDepicted)
+            }
+            "ArgumentsOrConflictsWithinFamily" => Ok(Trigger::ArgumentsOrConflictsWithinFamily),
+            "AdoptionOrFosterCareDepicted" => Ok(Trigger::AdoptionOrFosterCareDepicted),
+            "CharacterDisownedByFamily" => Ok(Trigger::CharacterDisownedByFamily),
+            "StrainedOrHostileRelationshipsDepicted" => {
+                Ok(Trigger::StrainedOrHostileRelationshipsDepicted)
+            }
+            "CharactersExperienceUnrequitedLove" => {
+                Ok(Trigger::CharactersExperienceUnrequitedLove)
+            }
+            "CharacterExperiencesFlashbackRelatedToTrauma" => {
+                Ok(Trigger::CharacterExperiencesFlashbackRelatedToTrauma)
+            }
+            "CharacterExpressSymptomsOfPtsd" => Ok(Trigger::CharacterExpressSymptomsOfPtsd),
+            "DepictionOfCharacterGrievingLoss" => {
+                Ok(Trigger::DepictionOfCharacterGrievingLoss)
+            }
+            "MagicalAbilitiesOrSpellsAppear" => Ok(Trigger::MagicalAbilitiesOrSpellsAppear),
+            "MythologicalCreaturesAppear" => Ok(Trigger::MythologicalCreaturesAppear),
+            "InstancesOfUnexplainedPhenomena" => Ok(Trigger::InstancesOfUnexplainedPhenomena),
+            "DisturbingMedicalProceduresDepicted" => {
+                Ok(Trigger::DisturbingMedicalProceduresDepicted)
+            }
+            "DepictionsOfExtremeHygieneIssues" => {
+                Ok(Trigger::DepictionsOfExtremeHygieneIssues)
+            }
             _ => Err(()), // Return an error for unknown strings
         }
     }
@@ -963,8 +1433,10 @@ pub fn to_string_array() -> Vec<String> {
         String::from("PersonLeavesWithoutCommunication"),
         String::from("PersonAbductsAnimal"),
         String::from("ParentalFigureAbandonsChild"),
+        String::from("CharacterExpressesFeelingsOfAbandonment"),
         String::from("AbusedCharacterForgivesAbuser"),
         String::from("CharacterManipulatesPerceptionOfReality"),
+        String::from("CharacterManipulatesUsingGuiltOrEmotionalBlackmail"),
         String::from("AbusedCharacterBecomesAbuser"),
         String::from("CharacterPersistentlyHarasses"),
         String::from("CharacterHarmsChild"),
@@ -994,6 +1466,10 @@ pub fn to_string_array() -> Vec<String> {
         String::from("BullyPhysicallyAssaultsAnother"),
         String::from("CharacterCoversMouth"),
         String::from("CharactersMentionRape"),
+        String::from("CharacterThreatensAnotherWithHarm"),
+        String::from("CharacterAttemptToPhysicallyAssaultButFail"),
+        String::from("CharacterThreatensAnotherWithWeapon"),
+        String::from("CharacterVerballyAssaultedOrThreatened"),
         String::from("CharacterDiesFromBeingCrushed"),
         String::from("CharacterExperiencesGenitalTraumaOrMutilation"),
         String::from("CharactersHeadGetsSquashed"),
@@ -1003,8 +1479,9 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharacterGetsStabbed"),
         String::from("CharacterGetsChoked"),
         String::from("CharactersConsumeHumanFlesh"),
-        String::from("CharacterUndergoesGrotesqueTransformationOrInjury"),
+        String::from("CharactersBodyUndergoesGrotesqueTransformationOrInjury"),
         String::from("CharacterExperiencesMutilationToEyes"),
+        String::from("("),
         String::from("CharactersExperienceBoneDislocations"),
         String::from("GraphicAndExcessiveDepictionOfBloodAndInjuryAppears"),
         String::from("CharacterExperiencesMutilationToThroat"),
@@ -1023,6 +1500,13 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharacterEngagesInSelfHarmThroughShavingOrCutting"),
         String::from("CharacterExperiencesSeizure"),
         String::from("CharacterDiesByHanging"),
+        String::from("CharacterGoesIntoShock"),
+        String::from("CharacterIsImpaled"),
+        String::from("CharacterLosesLimb"),
+        String::from("DepictionsOfInternalInjuries"),
+        String::from("CharacterSuffersSignificantBloodLoss"),
+        String::from("CharacterIsPoisoned"),
+        String::from("CharacterExperiencesLossOfHearingOrSight"),
         String::from("DepictionOfMinorCharacterContainsSexualElements"),
         String::from("CharacterAbductsInfant"),
         String::from("ChildCharacterDies"),
@@ -1030,8 +1514,17 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharacterVoluntarilySacrificesLife"),
         String::from("CharacterDies"),
         String::from("NonHumanCharacterDies"),
-        String::from("CharactersUseASlur"),
+        String::from("ChildCharacterExhibitsDistressOrFear"),
+        String::from("ChildCharacterSeparatedFromCaregiver"),
+        String::from("ChildCharacterPutInDangerousSituation"),
+        String::from("ChildrenDepictedInUnsafeOrNeglectfulEnvironments"),
+        String::from("CharactersUseRSlur"),
         String::from("CharacterExperiencesDrugOverdose"),
+        String::from("CharactersExhibitAgeism"),
+        String::from("CharactersExhibitClassism"),
+        String::from("CharactersExhibitAbleism"),
+        String::from("DiscriminationBasedOnNationalityOrOrigin"),
+        String::from("DepictionsOfSystemicDiscrimination"),
         String::from("ParentalFigureDies"),
         String::from("CharacterEngagesInInfidelity"),
         String::from("CharacterDestroysChildsToy"),
@@ -1045,17 +1538,23 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharacterAppearsInShowerScene"),
         String::from("GhostCharactersAppear"),
         String::from("SuddenAndUnexpectedFrightsOccur"),
+        String::from("CreepyOrUnsettlingSoundsOccur"),
+        String::from("PsychologicalHorrorElementsAppear"),
+        String::from("DisturbingOrUnsettlingVisualsAppear"),
+        String::from("CharacterStalkedOrPursued"),
         String::from("CharacterWetsOrSoilsThemselves"),
         String::from("CharacterFarts"),
         String::from("CharacterConsumesAnotherCharacter"),
         String::from("CharacterVomits"),
         String::from("CharacterDefecatesOnScreen"),
         String::from("CharacterSpits"),
-        String::from("DepictionsOfHistoricalTragedy"),
+        String::from("DepictionsOfSeptember11thAttacksAppear"),
         String::from("ContentGlorifiesOrPromotesLawEnforcement"),
         String::from("CharacterExperiencesIncarceration"),
+        String::from("PoliceBrutalityDepicted"),
+        String::from("FalseArrestsOrUnjustIncarcerationsDepicted"),
+        String::from("BisexualCharacterEngagesInInfidelity"),
         String::from("TransPersonCharacterReceivesPredatoryDepiction"),
-        String::from("CharactersUseTransphobicSlurs"),
         String::from("CharactersReferToTransPersonByPreviousName"),
         String::from(
             "CharactersRevealLgbtPersonCharacterSexualOrientationOrGenderIdentityWithoutConsent",
@@ -1065,9 +1564,13 @@ pub fn to_string_array() -> Vec<String> {
         String::from("LgbtPersonCharacterDies"),
         String::from("CharactersUseHatefulOrDiscriminatoryLanguage"),
         String::from("CharactersWearBlackface"),
+        String::from("QueerCharacterOutedWithoutConsent"),
         String::from("SignificantAgeDifferenceExistsInRelationship"),
         String::from("DemonsOrDepictionsOfHellAppear"),
         String::from("CharactersDiscussReligion"),
+        String::from("ReligiousRitualsOrCeremoniesDepicted"),
+        String::from("CharacterConvertedOrPressuredIntoReligion"),
+        String::from("ReligiousSymbolsOrArtifactsDepictedNegatively"),
         String::from("ContentContainsSexuallySuggestiveOrExplicitMaterial"),
         String::from("CharacterExperiencesFirstSexualIntercourse"),
         String::from("ContentFeaturesBDSM"),
@@ -1075,25 +1578,59 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharactersAppearNude"),
         String::from("ContentPortraysCharacterAsObjectOfSexualDesire"),
         String::from("ContentFeaturesSexualActivityBetweenHumanAndAnimal"),
+        String::from("CharacterEngagesInProstitutionOrSexWork"),
+        String::from("InstancesOfSexualHarassmentNonAssault"),
+        String::from("DepictionOfNonConsensualSexualActivityImplied"),
+        String::from("SexualReferencesOrInnuendosMade"),
         String::from("CharactersRidiculeMaleCharacterForCrying"),
         String::from("CharacterExperiencesStroke"),
         String::from("CharacterLivesWithChronicIllness"),
         String::from("CharacterExperiencesDementiaOrAlzheimersDisease"),
         String::from("CharacterSuffersFromTerminalIllness"),
+        String::from("CharacterContagiousOrQuarantined"),
+        String::from("DepictionsOfMedicalEmergencies"),
         String::from("ContentPromotesConservativeThemes"),
         String::from("CharactersDiscussOrDebateExistentialism"),
         String::from("CharactersMockObesity"),
         String::from("CharacterIsExperiencingHomelessness"),
+        String::from("CharacterExperiencesWithdrawalSymptoms"),
+        String::from("DepictionsOfDrugManufacturing"),
+        String::from("DrugDealingOrDistributionDepicted"),
+        String::from("DrugParaphernaliaShown"),
+        String::from("CharacterEncouragesAnotherToUseDrugs"),
         String::from("CharactersRevealTruthAboutSantaClaus"),
         String::from("AdditionalScenesAppearAfterMainCredits"),
         String::from("StoryConcludesWithUnhappyEnding"),
+        String::from("StoryFeaturesMajorPlotTwist"),
+        String::from("StoryContainsAmbiguousEnding"),
+        String::from("UnreliableNarratorsAppear"),
+        String::from("StoryContainsTimeTravelOrAlternateRealities"),
         String::from("CarHitsCharacter"),
         String::from("TransportationVehicleCrash"),
         String::from("CarHonksOrTiresScreech"),
+        String::from("DepictionsOfLargeScaleNaturalDisasters"),
+        String::from("CharacterIntentionallyUsesVehicleAsWeapon"),
+        String::from("CharacterTrappedInVehicle"),
         String::from("NuclearExplosionOccurs"),
         String::from("CharacterDrowns"),
         String::from("BloodOrGoreAppears"),
         String::from("GunViolenceOccurs"),
+        String::from("UnarmedCombatOrHandToHandFightingOccur"),
+        String::from("DepictionOfMassViolenceOrRiot"),
+        String::from("RomanticBreakupOrDivorceDepicted"),
+        String::from("ArgumentsOrConflictsWithinFamily"),
+        String::from("AdoptionOrFosterCareDepicted"),
+        String::from("CharacterDisownedByFamily"),
+        String::from("StrainedOrHostileRelationshipsDepicted"),
+        String::from("CharactersExperienceUnrequitedLove"),
+        String::from("CharacterExperiencesFlashbackRelatedToTrauma"),
+        String::from("CharacterExpressSymptomsOfPtsd"),
+        String::from("IsThereADepictionOfCharacterGrievingALoss"),
+        String::from("MagicalAbilitiesOrSpellsAppear"),
+        String::from("MythologicalCreaturesAppear"),
+        String::from("InstancesOfUnexplainedPhenomena"),
+        String::from("DisturbingMedicalProceduresDepicted"),
+        String::from("DepictionsOfExtremeHygieneIssues"),
     ]
 }
 
