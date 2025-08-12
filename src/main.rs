@@ -447,18 +447,7 @@ fn build_subtitle_output_path(
     season_episode: Option<(u32, u32)>,
     year: Option<u32>,
 ) -> PathBuf {
-    let stem = match (kind, season_episode, year) {
-        (MediaType::Show(_), Some((s, e)), Some(y)) => {
-            format!("{}-s{:02}e{:02}-{y}", sanitize_file_component(title), s, e)
-        }
-        (MediaType::Show(_), Some((s, e)), None) => {
-            format!("{}-s{:02}e{:02}", sanitize_file_component(title), s, e)
-        }
-        (MediaType::Movie, _, Some(y)) => {
-            format!("{}-{y}", sanitize_file_component(title))
-        }
-        _ => sanitize_file_component(title),
-    };
+    let mut stem = "main".to_string();
 
     let current_dir: PathBuf = current_dir().unwrap();
     let mut path = Path::new(&current_dir)
