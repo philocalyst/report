@@ -303,10 +303,6 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
     })
 }
 
-// -------------------------------------------------------------------------------------
-// Preparation pipeline per file: parse filename, extract text, find/download subtitle.
-// -------------------------------------------------------------------------------------
-
 struct Prepared {
     name: String,
     kind: MediaType,
@@ -724,27 +720,34 @@ async fn main() -> Result<(), eyre::Error> {
 
     let api_key = std::env::var("GEMINI_API_KEY").expect("Set GEMINI_API_KEY environment variable");
 
-    let mut client = Client::new(api_key);
-
     let response_schema = build_schema();
-
-    let mut client = configure_client(client, response_schema);
 
     let mut prepared_stream = run().await?;
 
-    while let Some(prepared_item) = prepared_stream.next().await {
-        match process_prepared_item(&mut client, prepared_item).await {
-            Ok(script) => {
-                info!("Added models response to the queue");
-                let json: String = serde_json::to_string_pretty(&script)?;
-                let file_path = name_for_title(&script.name);
-                std::fs::write(file_path, json)?;
+    prepared_stream
+        .map(|prepared_item| {
+            let mut client: Chat<Text> =
+                configure_client(Client::new(api_key.clone()), response_schema.clone());
+            tokio::spawn(async move { process_prepared_item(&mut client, prepared_item).await })
+        })
+        .buffer_unordered(num_cpus::get())
+        .for_each(|result| async {
+            match result {
+                Ok(Ok(script)) => {
+                    info!("Added models response to the queue");
+                    let toml: String = toml::to_string(&script).unwrap();
+                    let file_path: String = name_for_title(&script.name);
+                    tokio::fs::write(file_path, toml).await.unwrap();
+                }
+                Ok(Err(e)) => {
+                    tracing::warn!("Failed to process item: {e:?}");
+                }
+                Err(e) => {
+                    tracing::error!("Task join error: {e:?}");
+                }
             }
-            Err(e) => {
-                tracing::warn!("Failed to process item: {e:?}");
-            }
-        }
-    }
+        })
+        .await;
 
     Ok(())
 }
