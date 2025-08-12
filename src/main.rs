@@ -761,4 +761,19 @@ async fn write_toml_to_file(
         tokio::fs::create_dir_all(parent_dir).await?;
     }
 
+fn name_for_script(script: &Script) -> PathBuf {
+    let current_dir = current_dir().unwrap();
+    let mut path = Path::new(&current_dir)
+        .join(script.name.clone())
+        .join(script.year.unwrap_or(2025).to_string());
+
+    if let Some((season, episode)) = script.season_episode {
+        let season_name: String = format!("Season{}", season);
+        path.join(season_name);
+
+        let episode_name = format!("episode-{}.toml", episode);
+        path.join(episode_name)
+    } else {
+        path.join("info.toml")
+    }
 }
