@@ -180,7 +180,7 @@ use tokio::{io::AsyncWriteExt, time::timeout};
 
 use crate::questions::PROMPT;
 
-#[derive(Serialize, Debug, Deserialize)]
+#[derive(Serialize, PartialEq, Debug, Deserialize)]
 enum MediaType {
     Movie,
     Show(u32), // 3- or 4-digit episode code (e.g., 101 -> S01E01, 1001 -> S10E01)
@@ -288,10 +288,23 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         }
     };
 
+    let first = results.results[0].clone();
+
+    let mut path = get_script_dir(&item.name, item.year, item.season_episode);
+
+    match item.kind {
+        MediaType::Movie => {}
+        MediaType::Show(_) => path = path.parent().unwrap().to_path_buf(),
+    }
+
+    path = path.join("poster.png");
+
+    download_poster(&first.poster_path, "original", &path).await?;
+
     Ok(Script {
         report: vec![],
         name: item.name,
-        genres: results.results[0].clone().genre_ids,
+        genres: first.clone().genre_ids,
         kind: item.kind,
         season_episode: item.season_episode,
         year: item.year,
@@ -528,11 +541,9 @@ fn build_subtitle_output_path(
 ) -> PathBuf {
     let mut stem = "main".to_string();
 
-    let mut path = get_script_dir(title, year, season_episode);
+    let path = get_script_dir(title, year, season_episode);
 
-    if let Some((season, episode)) = season_episode {
-        let season_name: String = format!("Season{}", season);
-        path = path.join(season_name);
+    if let Some((_, episode)) = season_episode {
         stem = format!("episode-{}", episode);
     }
 
