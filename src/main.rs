@@ -26,6 +26,19 @@ struct TriggerSource {
     global_prompt: String,
 }
 
+#[derive(Serialize, Deserialize)]
+struct SchemaReponse {
+    trigger: String,
+    context: String,
+    answer: String,
+    certainty: f32,
+}
+
+#[derive(Serialize, Deserialize)]
+struct ModelReponse {
+    questions: Vec<SchemaReponse>,
+}
+
 use std::{
     collections::BTreeMap,
     env::current_dir,
@@ -208,7 +221,7 @@ enum MediaType {
 
 #[derive(Serialize, Deserialize)]
 struct Script {
-    report: String,
+    report: ModelReponse,
     season_episode: Option<(u32, u32)>,
     year: Option<u32>,
     name: String,
@@ -298,8 +311,10 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         .collect::<Vec<String>>()
         .join("");
 
+    let response: ModelReponse = serde_json::from_str(&model_feedback)?;
+
     Ok(Script {
-        report: model_feedback,
+        report: response,
         name: item.name,
         kind: item.kind,
         associated_subtitle: item.subtitle_path,
