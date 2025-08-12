@@ -298,6 +298,44 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
     })
 }
 
+async fn download_poster(
+    poster_path: &str,
+    size: &str,
+    output_path: &Path,
+) -> Result<(), eyre::Error> {
+    // Build the full URL
+    let base_url = "https://image.tmdb.org/t/p";
+    let url = format!(
+        "{}/{}/{}",
+        base_url,
+        size,
+        poster_path.trim_start_matches('/')
+    );
+
+    info!("Downloading from: {}", url);
+
+    // Create HTTP client
+    let client = reqwest::Client::new();
+
+    // Send GET request
+    let response = client.get(&url).send().await?;
+
+    // Ensure success
+    if !response.status().is_success() {
+        return Err(eyre!("Failed to download: {}", response.status()).into());
+    }
+
+    // Create file to save image
+    let mut file = File::create(output_path)?;
+
+    // Stream bytes into file
+    let content = response.bytes().await?;
+    file.write(&content)?;
+
+    info!("Saved poster to {:?}", output_path);
+    Ok(())
+}
+
 pub struct Prepared {
     name: String,
     kind: MediaType,
