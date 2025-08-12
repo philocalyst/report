@@ -489,35 +489,21 @@ async fn find_and_download_best_subtitle(
 
     // First search pass
 
-    let resp = timeout(
-        Duration::from_secs(10),
-        opensubs::search(SearchBy::MovieAndFilter(query_text, filters)),
-    )
-    .await
-    .map_err(|_| eyre!("subtitle search timed out"))?;
-
-    let resp = match resp {
-        Ok(response) => response,
-        Err(error) => return Err(eyre!(error.to_string())),
-    };
+    let resp = opensubs::search(SearchBy::MovieAndFilter(query_text, filters))
+        .await
+        .map_err(|_| eyre!("subtitle search timed out"))?;
 
     // Resolve to a list of subtitles
     let subs = match resp {
         Response::Movie(movies) => {
             // Choose the top movie (already ordered by Downloads)
             if let Some(movie) = movies.first() {
-                let subs_resp = tokio::time::timeout(
-                    Duration::from_secs(10),
-                    opensubs::search(SearchBy::Url(&movie.subtitles_link)),
-                )
-                .await
-                .map_err(|_| eyre!("subtitle detail fetch timed out"))?;
+                let subs_resp = opensubs::search(SearchBy::Url(&movie.subtitles_link))
+                    .await
+                    .map_err(|_| eyre!("subtitle detail fetch timed out"))?;
                 match subs_resp {
-                    Ok(response) => match response {
-                        Response::Subtitle(_, subs) => subs,
-                        _ => Vec::new(),
-                    },
-                    Err(error) => return Err(eyre!(format!("{:?}", error))),
+                    Response::Subtitle(_, subs) => subs,
+                    _ => Vec::new(),
                 }
             } else {
                 Vec::new()
