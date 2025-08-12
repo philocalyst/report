@@ -454,11 +454,10 @@ fn build_subtitle_output_path(
         .join(title.to_upper_camel_case())
         .join(year.unwrap_or(2025).to_string());
 
-    if let Some((season, _)) = season_episode {
+    if let Some((season, episode)) = season_episode {
         let season_name: String = format!("Season{}", season);
         path = path.join(season_name);
-    } else {
-        path = path.join("info.toml");
+        stem = format!("episode-{}", episode);
     }
 
     // Store final output as .srt when we can extract; if file is zipped and cannot be
