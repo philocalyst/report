@@ -490,10 +490,7 @@ fn build_subtitle_output_path(
 ) -> PathBuf {
     let mut stem = "main".to_string();
 
-    let current_dir: PathBuf = current_dir().unwrap();
-    let mut path = Path::new(&current_dir)
-        .join(title.to_upper_camel_case())
-        .join(year.unwrap_or(2025).to_string());
+    let mut path = get_script_dir(title, year, season_episode);
 
     if let Some((season, episode)) = season_episode {
         let season_name: String = format!("Season{}", season);
@@ -729,13 +726,13 @@ async fn write_toml_to_file(
     Ok(())
 }
 
-fn get_script_dir(script: &Script) -> PathBuf {
+fn get_script_dir(name: &str, year: Option<u32>, season_episode: Option<(u32, u32)>) -> PathBuf {
     let current_dir = current_dir().unwrap();
     let mut path = Path::new(&current_dir)
-        .join(script.name.clone().to_upper_camel_case())
-        .join(script.year.unwrap_or(2025).to_string());
+        .join(name.to_upper_camel_case())
+        .join(year.unwrap_or(2025).to_string());
 
-    if let Some((season, _)) = script.season_episode {
+    if let Some((season, _)) = season_episode {
         let season_name: String = format!("Season{}", season);
         path = path.join(season_name);
     }
@@ -744,7 +741,7 @@ fn get_script_dir(script: &Script) -> PathBuf {
 }
 
 fn name_for_script(script: &Script) -> PathBuf {
-    let path = get_script_dir(script);
+    let path = get_script_dir(&script.name, script.year, script.season_episode);
 
     if let Some((_, episode)) = script.season_episode {
         let episode_name = format!("episode-{}.toml", episode);
