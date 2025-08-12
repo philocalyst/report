@@ -17,6 +17,7 @@ use tracing_subscriber::{
 
 mod questions;
 
+use TheMovieDB::{Genres, Search};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize)]
@@ -27,7 +28,7 @@ struct MovieDBResponse {
     total_results: u32,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 struct Show {
     adult: bool,
     backdrop_path: String,
@@ -54,7 +55,7 @@ struct SchemaReponse {
 }
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     env::current_dir,
     ffi::OsStr,
     path::{Path, PathBuf},
@@ -188,17 +189,17 @@ enum MediaType {
 #[derive(Serialize, Deserialize)]
 pub struct Script {
     report: Vec<SchemaReponse>,
+    genres: Vec<u32>,
     season_episode: Option<(u32, u32)>,
     year: Option<u32>,
     name: String,
     kind: MediaType,
-    associated_subtitle: PathBuf,
 }
 
 const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
-const LIMIT: u32 = 10000;
+const LIMIT: u32 = 0;
 
 // External types/functions assumed to exist in your codebase
 // query_for_triggers(client, &prompt) -> eyre::Result<ResponseLike>
@@ -253,44 +254,45 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         PROMPT
     );
 
-    info!("Querying gemini for {}", item.name);
-    let response = client.send_message(&prompt).await?;
+    // info!("Querying gemini for {}", item.name);
+    // let response = client.send_message(&prompt).await?;
 
-    info!("Processing the models response");
-    let model_feedback = response
-        .candidates
-        .get(0)
-        .map(|c| c.content.parts.clone())
-        .unwrap()
-        .iter()
-        .map(|part| part.text.clone().unwrap_or("".to_string()))
-        .collect::<Vec<String>>()
-        .join("");
+    // info!("Processing the models response");
+    // let model_feedback = response
+    //     .candidates
+    //     .get(0)
+    //     .map(|c| c.content.parts.clone())
+    //     .unwrap()
+    //     .iter()
+    //     .map(|part| part.text.clone().unwrap_or("".to_string()))
+    //     .collect::<Vec<String>>()
+    //     .join("");
 
-    let response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
+    // let response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
+
     let search = Search::new();
     let mut options = HashMap::new();
     options.insert("query".to_string(), item.name.clone());
 
     info!("Querying the TMDB");
-    match item.kind {
+    let results = match item.kind {
         MediaType::Movie => {
             let search_results = search.movie(Some(options)).await.unwrap();
-            println!("{:?}", search_results)
+            let results: MovieDBResponse = serde_json::from_value(search_results)?;
+            results
         }
-        MediaType::Show(number) => {
-            let (season, episode) = split_episode_code(number);
+        MediaType::Show(_) => {
             let search_results = search.tv(Some(options)).await.unwrap();
             let results: MovieDBResponse = serde_json::from_value(search_results)?;
-            println!("{:?}", results);
+            results
         }
-    }
+    };
 
     Ok(Script {
-        report: response,
+        report: vec![],
         name: item.name,
+        genres: results.results[0].clone().genre_ids,
         kind: item.kind,
-        associated_subtitle: item.subtitle_path,
         season_episode: item.season_episode,
         year: item.year,
     })
@@ -661,6 +663,8 @@ async fn main() -> Result<(), eyre::Error> {
         .pretty() // Make it pretty with colors and indentation
         .with_thread_ids(true)
         .with_target(true);
+
+    let search = Search::new();
 
     let my_crate_directive = format!("{}={}", "report", Level::INFO);
 
