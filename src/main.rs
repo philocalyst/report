@@ -4,7 +4,7 @@ use gemini_rs::{
     types::{GenerationConfig, Schema, Type},
 };
 
-use heck::ToKebabCase;
+use heck::{ToKebabCase, ToUpperCamelCase};
 
 use pdfium_render::prelude::*;
 use regex::Regex;
@@ -779,7 +779,7 @@ async fn write_toml_to_file(
 fn name_for_script(script: &Script) -> PathBuf {
     let current_dir = current_dir().unwrap();
     let mut path = Path::new(&current_dir)
-        .join(script.name.clone())
+        .join(script.name.clone().to_upper_camel_case())
         .join(script.year.unwrap_or(2025).to_string());
 
     if let Some((season, episode)) = script.season_episode {
