@@ -268,6 +268,23 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         .join("");
 
     let response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
+    let search = Search::new();
+    let mut options = HashMap::new();
+    options.insert("query".to_string(), item.name.clone());
+
+    info!("Querying the TMDB");
+    match item.kind {
+        MediaType::Movie => {
+            let search_results = search.movie(Some(options)).await.unwrap();
+            println!("{:?}", search_results)
+        }
+        MediaType::Show(number) => {
+            let (season, episode) = split_episode_code(number);
+            let search_results = search.tv(Some(options)).await.unwrap();
+            let results: MovieDBResponse = serde_json::from_value(search_results)?;
+            println!("{:?}", results);
+        }
+    }
 
     Ok(Script {
         report: response,
