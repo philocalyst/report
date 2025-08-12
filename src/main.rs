@@ -4,7 +4,7 @@ use gemini_rs::{
     types::{Schema, Type},
 };
 
-use heck::ToUpperCamelCase;
+use heck::{ToTitleCase, ToUpperCamelCase};
 
 use pdfium_render::prelude::*;
 use regex::Regex;
@@ -160,7 +160,7 @@ enum MediaType {
 }
 
 #[derive(Serialize, Deserialize)]
-struct Script {
+pub struct Script {
     report: Vec<SchemaReponse>,
     season_episode: Option<(u32, u32)>,
     year: Option<u32>,
@@ -257,7 +257,7 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
     })
 }
 
-struct Prepared {
+pub struct Prepared {
     name: String,
     kind: MediaType,
     season_episode: Option<(u32, u32)>,
@@ -269,7 +269,6 @@ struct Prepared {
 async fn prepare_item(script_path: PathBuf) -> Result<Prepared> {
     let ParsedMedia {
         title,
-        display_name,
         year,
         kind,
         season_episode,
@@ -320,7 +319,6 @@ async fn prepare_item(script_path: PathBuf) -> Result<Prepared> {
 
 struct ParsedMedia {
     title: String,
-    display_name: String,
     year: Option<u32>,
     kind: MediaType,
     season_episode: Option<(u32, u32)>, // (season, episode) if Show
@@ -372,11 +370,9 @@ fn parse_media_from_path(path: &Path) -> Result<ParsedMedia> {
     };
 
     let title = title_tokens.join(" ").replace("  ", " ").to_lowercase();
-    let display_name = build_display_name(&title, &kind, season_episode, year);
 
     Ok(ParsedMedia {
         title,
-        display_name,
         year,
         kind,
         season_episode,
@@ -413,7 +409,7 @@ fn build_display_name(
     season_episode: Option<(u32, u32)>,
     year: Option<u32>,
 ) -> String {
-    let pretty_title = to_title_case(title);
+    let pretty_title = title.to_title_case();
     let suffix = match (kind, season_episode, year) {
         (MediaType::Movie, _, Some(y)) => format!(" ({y})"),
         (MediaType::Movie, _, None) => String::new(),
@@ -424,19 +420,6 @@ fn build_display_name(
         _ => String::new(),
     };
     format!("{pretty_title}{suffix}")
-}
-
-fn to_title_case(s: &str) -> String {
-    s.split_whitespace()
-        .map(|w| {
-            let mut it = w.chars();
-            match it.next() {
-                Some(f) => f.to_uppercase().collect::<String>() + it.as_str(),
-                None => String::new(),
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 // -------------------------------------------------------------------------------------
