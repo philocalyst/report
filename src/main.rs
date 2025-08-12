@@ -1,15 +1,14 @@
 use gemini_rs::{
     self, Chat, Client,
     chat::Text,
-    types::{GenerationConfig, Schema, Type},
+    types::{Schema, Type},
 };
 
-use heck::{ToKebabCase, ToUpperCamelCase};
+use heck::ToUpperCamelCase;
 
 use pdfium_render::prelude::*;
 use regex::Regex;
-use serde_json::json;
-use tracing::{Level, info, warn};
+use tracing::{Level, info};
 use tracing_subscriber::{
     EnvFilter, // Provides the `init` method for convenience
     fmt,
@@ -19,12 +18,6 @@ use tracing_subscriber::{
 mod questions;
 
 use serde::{Deserialize, Serialize};
-
-struct TriggerSource {
-    questions: Vec<String>,
-    sections: Vec<String>,
-    global_prompt: String,
-}
 
 #[derive(Serialize, Deserialize)]
 struct SchemaReponse {
@@ -37,34 +30,11 @@ struct SchemaReponse {
 use std::{
     collections::BTreeMap,
     env::current_dir,
-    error::Error,
     ffi::OsStr,
-    fs::File,
-    io::Read,
-    ops::Range,
     path::{Path, PathBuf},
     pin::Pin,
     time::Duration,
 };
-
-enum Answer {
-    Yes,
-    No,
-}
-
-struct TriggerContent {
-    context: Option<String>, // The context or nuance (if any) behind the instance
-    answer: (Answer, f32),   // Yes or No + associated certainity
-}
-
-#[derive(Debug)]
-struct WordContext {
-    context: Option<String>, // The context behind the usage
-    interval: Range<u64>,    // The time within the film/episode where this happens (in seconds)
-    speakers: Vec<String>,   // The person/character who vocalized the word
-}
-
-use subparse::{get_subtitle_format, parse_str};
 
 /// Code to get all of the files in a directory as a pathbuf
 fn list_files(dir: &Path) -> Result<Vec<PathBuf>, eyre::Error> {
@@ -78,31 +48,6 @@ fn list_files(dir: &Path) -> Result<Vec<PathBuf>, eyre::Error> {
         }
     }
     Ok(files)
-}
-
-/// Searches for lines containing the trigger word in subtitle entries.
-fn subtitle_hits(file_path: &Path, trigger_word: &str) -> Result<Vec<WordContext>, eyre::Error> {
-    let file_content = std::fs::read(file_path)?;
-    let format = get_subtitle_format(file_path.extension(), &file_content).unwrap();
-    let mut subtitle_file = parse_str(format, str::from_utf8(&file_content)?, 25.0).unwrap();
-
-    let entries = subtitle_file.get_subtitle_entries().unwrap();
-    let mut matches = Vec::new();
-
-    for entry in entries {
-        if let Some(line) = entry.line {
-            if line.contains(trigger_word) {
-                let word_context = WordContext {
-                    context: Some(line),
-                    interval: entry.timespan.start.secs() as u64..entry.timespan.end.secs() as u64,
-                    speakers: Vec::new(),
-                };
-                matches.push(word_context);
-            }
-        }
-    }
-
-    Ok(matches)
 }
 
 /// Build the schema to run against gemini
@@ -206,7 +151,7 @@ use futures::{Stream, StreamExt, stream};
 use opensubs::{Filters, Language, OrderBy, Response, SearchBy};
 use tokio::{io::AsyncWriteExt, time::timeout};
 
-use crate::questions::{PROMPT, Question, Trigger, to_string_array};
+use crate::questions::PROMPT;
 
 #[derive(Serialize, Debug, Deserialize)]
 enum MediaType {
@@ -225,7 +170,6 @@ struct Script {
 }
 
 const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
-const SUBTITLE_DIRECTORY: &str = "/home/miles/yep/subtitles";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
 const LIMIT: u32 = 0;
@@ -538,12 +482,9 @@ fn build_subtitle_output_path(
         .join(title.to_upper_camel_case())
         .join(year.unwrap_or(2025).to_string());
 
-    if let Some((season, episode)) = season_episode {
+    if let Some((season, _)) = season_episode {
         let season_name: String = format!("Season{}", season);
         path = path.join(season_name);
-
-        let episode_name: String = format!("episode-{}.toml", episode);
-        path = path.join(episode_name);
     } else {
         path = path.join("info.toml");
     }
