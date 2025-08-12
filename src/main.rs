@@ -19,6 +19,32 @@ mod questions;
 
 use serde::{Deserialize, Serialize};
 
+#[derive(Debug, Deserialize)]
+struct MovieDBResponse {
+    page: u32,
+    results: Vec<Show>,
+    total_pages: u32,
+    total_results: u32,
+}
+
+#[derive(Debug, Deserialize)]
+struct Show {
+    adult: bool,
+    backdrop_path: String,
+    first_air_date: String,
+    genre_ids: Vec<u32>,
+    id: u32,
+    name: String,
+    origin_country: Vec<String>,
+    original_language: String,
+    original_name: String,
+    overview: String,
+    popularity: f64,
+    poster_path: String,
+    vote_average: f64,
+    vote_count: u32,
+}
+
 #[derive(Serialize, Deserialize)]
 struct SchemaReponse {
     trigger: String,
