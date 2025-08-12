@@ -29,14 +29,9 @@ struct TriggerSource {
 #[derive(Serialize, Deserialize)]
 struct SchemaReponse {
     trigger: String,
-    context: String,
+    context: Option<String>,
     answer: String,
     certainty: f32,
-}
-
-#[derive(Serialize, Deserialize)]
-struct ModelReponse {
-    questions: Vec<SchemaReponse>,
 }
 
 use std::{
@@ -221,7 +216,7 @@ enum MediaType {
 
 #[derive(Serialize, Deserialize)]
 struct Script {
-    report: ModelReponse,
+    report: Vec<SchemaReponse>,
     season_episode: Option<(u32, u32)>,
     year: Option<u32>,
     name: String,
@@ -254,11 +249,6 @@ pub async fn run() -> Result<Pin<Box<dyn Stream<Item = Prepared> + Send>>> {
         (LIMIT + 1) as usize
     };
     available_scripts.truncate(to_process);
-
-    // Ensure subtitle directory exists
-    tokio::fs::create_dir_all(SUBTITLE_DIRECTORY)
-        .await
-        .wrap_err("creating subtitle directory")?;
 
     // Stage 1: prepare everything heavy (filename parsing, text extraction, subtitle fetch)
     // in parallel. We pipeline compute and network here. Gemini calls come later.
@@ -311,7 +301,7 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         .collect::<Vec<String>>()
         .join("");
 
-    let response: ModelReponse = serde_json::from_str(&model_feedback)?;
+    let response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
 
     Ok(Script {
         report: response,
@@ -542,9 +532,28 @@ fn build_subtitle_output_path(
         }
         _ => sanitize_file_component(title),
     };
+
+    let current_dir: PathBuf = current_dir().unwrap();
+    let mut path = Path::new(&current_dir)
+        .join(title.to_upper_camel_case())
+        .join(year.unwrap_or(2025).to_string());
+
+    if let Some((season, episode)) = season_episode {
+        let season_name: String = format!("Season{}", season);
+        path = path.join(season_name);
+
+        let episode_name: String = format!("episode-{}.toml", episode);
+        path = path.join(episode_name);
+    } else {
+        path = path.join("info.toml");
+    }
+
     // Store final output as .srt when we can extract; if file is zipped and cannot be
     // extracted, we fallback to .zip.
-    Path::new(SUBTITLE_DIRECTORY).join(format!("{stem}.srt"))
+    let output = Path::new(&path).join(format!("{stem}.srt"));
+
+    info!("Saving subtitle at {output:?}");
+    output
 }
 
 fn sanitize_file_component(s: &str) -> String {
