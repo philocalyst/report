@@ -784,7 +784,7 @@ fn name_for_script(script: &Script) -> PathBuf {
 
     if let Some((season, episode)) = script.season_episode {
         let season_name: String = format!("Season{}", season);
-        path.join(season_name);
+        path = path.join(season_name);
 
         let episode_name = format!("episode-{}.toml", episode);
         path.join(episode_name)
