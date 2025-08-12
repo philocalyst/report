@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+TheMovieDB = "0.1.0"
 eyre = "0.6.12"
 futures = "0.3.31"
 gemini-rs = {path = "/home/miles/Downloads/gemini-rs"}
