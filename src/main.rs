@@ -480,18 +480,6 @@ fn build_subtitle_output_path(
     output
 }
 
-fn sanitize_file_component(s: &str) -> String {
-    // Lowercase, replace non-file-safe chars with hyphens, collapse hyphens.
-    let lower = s.to_lowercase();
-    let re = Regex::new(r#"[^a-z0-9._-]+"#).unwrap();
-    let mut cleaned = re.replace_all(&lower, "-").to_string();
-    cleaned = cleaned.trim_matches('-').to_string();
-    while cleaned.contains("--") {
-        cleaned = cleaned.replace("--", "-");
-    }
-    cleaned
-}
-
 async fn find_and_download_best_subtitle(
     query_text: &str,
     year: Option<u32>,
