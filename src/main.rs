@@ -729,16 +729,24 @@ async fn write_toml_to_file(
     Ok(())
 }
 
-fn name_for_script(script: &Script) -> PathBuf {
+fn get_script_dir(script: &Script) -> PathBuf {
     let current_dir = current_dir().unwrap();
     let mut path = Path::new(&current_dir)
         .join(script.name.clone().to_upper_camel_case())
         .join(script.year.unwrap_or(2025).to_string());
 
-    if let Some((season, episode)) = script.season_episode {
+    if let Some((season, _)) = script.season_episode {
         let season_name: String = format!("Season{}", season);
         path = path.join(season_name);
+    }
 
+    path
+}
+
+fn name_for_script(script: &Script) -> PathBuf {
+    let path = get_script_dir(script);
+
+    if let Some((_, episode)) = script.season_episode {
         let episode_name = format!("episode-{}.toml", episode);
         path.join(episode_name)
     } else {
