@@ -28,6 +28,7 @@ struct TriggerSource {
 
 use std::{
     collections::BTreeMap,
+    env::current_dir,
     error::Error,
     ffi::OsStr,
     fs::File,
@@ -208,6 +209,8 @@ enum MediaType {
 #[derive(Serialize, Deserialize)]
 struct Script {
     report: String,
+    season_episode: Option<(u32, u32)>,
+    year: Option<u32>,
     name: String,
     kind: MediaType,
     associated_subtitle: PathBuf,
@@ -217,7 +220,7 @@ const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 const SUBTITLE_DIRECTORY: &str = "/home/miles/yep/subtitles";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
-const LIMIT: u32 = 2;
+const LIMIT: u32 = 0;
 
 // External types/functions assumed to exist in your codebase
 // query_for_triggers(client, &prompt) -> eyre::Result<ResponseLike>
@@ -300,12 +303,16 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         name: item.name,
         kind: item.kind,
         associated_subtitle: item.subtitle_path,
+        season_episode: item.season_episode,
+        year: item.year,
     })
 }
 
 struct Prepared {
     name: String,
     kind: MediaType,
+    season_episode: Option<(u32, u32)>,
+    year: Option<u32>,
     document_text: String,
     subtitle_path: PathBuf,
 }
@@ -344,8 +351,10 @@ async fn prepare_item(script_path: PathBuf) -> Result<Prepared> {
     }
 
     Ok(Prepared {
-        name: display_name,
+        name: title,
         kind,
+        season_episode,
+        year,
         document_text: extracted,
         subtitle_path: subtitle_file,
     })
@@ -722,7 +731,7 @@ async fn main() -> Result<(), eyre::Error> {
 
     let response_schema = build_schema();
 
-    let mut prepared_stream = run().await?;
+    let prepared_stream = run().await?;
 
     prepared_stream
         .map(|prepared_item| {
@@ -736,8 +745,8 @@ async fn main() -> Result<(), eyre::Error> {
                 Ok(Ok(script)) => {
                     info!("Added models response to the queue");
                     let toml: String = toml::to_string(&script).unwrap();
-                    let file_path: String = name_for_title(&script.name);
-                    tokio::fs::write(file_path, toml).await.unwrap();
+                    let file_path = name_for_script(&script);
+                    write_toml_to_file(&file_path, &toml).await.unwrap();
                 }
                 Ok(Err(e)) => {
                     tracing::warn!("Failed to process item: {e:?}");
@@ -760,6 +769,12 @@ async fn write_toml_to_file(
     if let Some(parent_dir) = file_path.parent() {
         tokio::fs::create_dir_all(parent_dir).await?;
     }
+
+    let mut file = tokio::fs::File::create(file_path).await?;
+    file.write_all(toml_content.as_bytes()).await?;
+
+    Ok(())
+}
 
 fn name_for_script(script: &Script) -> PathBuf {
     let current_dir = current_dir().unwrap();
