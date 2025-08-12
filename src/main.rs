@@ -172,7 +172,7 @@ pub struct Script {
 const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
-const LIMIT: u32 = 0;
+const LIMIT: u32 = 10000;
 
 // External types/functions assumed to exist in your codebase
 // query_for_triggers(client, &prompt) -> eyre::Result<ResponseLike>
@@ -196,7 +196,7 @@ pub async fn run() -> Result<Pin<Box<dyn Stream<Item = Prepared> + Send>>> {
 
     // Stage 1: prepare everything heavy (filename parsing, text extraction, subtitle fetch)
     // in parallel. We pipeline compute and network here. Gemini calls come later.
-    let prepared = stream::iter(available_scripts.into_iter())
+    let prepared_stream = stream::iter(available_scripts.into_iter())
         .map(|script_path| async move { prepare_item(script_path).await })
         .buffer_unordered(num_cpus::get())
         .filter_map(|res| async move {
@@ -207,13 +207,9 @@ pub async fn run() -> Result<Pin<Box<dyn Stream<Item = Prepared> + Send>>> {
                     None
                 }
             }
-        })
-        .collect::<Vec<_>>()
-        .await;
+        });
 
     info!("Collected all of the script information, beginning to query gemini");
-
-    let prepared_stream = stream::iter(prepared);
 
     // This is where it gets tricky - we need access to the client in the stream
     // We'll return a stream that the caller needs to process
