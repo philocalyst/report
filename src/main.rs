@@ -57,7 +57,10 @@ struct SchemaReponse {
 use std::{
     collections::{BTreeMap, HashMap},
     env::current_dir,
+    error::Error,
     ffi::OsStr,
+    fs::{File, copy},
+    io::Write,
     path::{Path, PathBuf},
     pin::Pin,
     time::Duration,
