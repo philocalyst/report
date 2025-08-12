@@ -752,6 +752,13 @@ async fn main() -> Result<(), eyre::Error> {
     Ok(())
 }
 
-fn name_for_title(title: &str) -> String {
-    format!("{}.json", title.to_kebab_case())
+async fn write_toml_to_file(
+    file_path: &Path,
+    toml_content: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    // Ensure the parent directory exists
+    if let Some(parent_dir) = file_path.parent() {
+        tokio::fs::create_dir_all(parent_dir).await?;
+    }
+
 }
