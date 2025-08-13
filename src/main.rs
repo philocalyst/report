@@ -265,21 +265,21 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         PROMPT
     );
 
-    // info!("Querying gemini for {}", item.name);
-    // let response = client.send_message(&prompt).await?;
+    info!("Querying gemini for {}", item.name);
+    let response = client.send_message(&prompt).await?;
 
-    // info!("Processing the models response");
-    // let model_feedback = response
-    //     .candidates
-    //     .get(0)
-    //     .map(|c| c.content.parts.clone())
-    //     .unwrap()
-    //     .iter()
-    //     .map(|part| part.text.clone().unwrap_or("".to_string()))
-    //     .collect::<Vec<String>>()
-    //     .join("");
+    info!("Processing the models response");
+    let model_feedback = response
+        .candidates
+        .get(0)
+        .map(|c| c.content.parts.clone())
+        .unwrap()
+        .iter()
+        .map(|part| part.text.clone().unwrap_or("".to_string()))
+        .collect::<Vec<String>>()
+        .join("");
 
-    // let response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
+    let response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
 
     let search = Search::new();
     let mut options = HashMap::new();
@@ -289,11 +289,13 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
     let results = match item.kind {
         MediaType::Movie => {
             let search_results = search.movie(Some(options)).await.unwrap();
+            dbg!(&search_results);
             let results: MovieDBResponse = serde_json::from_value(search_results)?;
             results
         }
         MediaType::Show(_) => {
             let search_results = search.tv(Some(options)).await.unwrap();
+            dbg!(&search_results);
             let results: MovieDBResponse = serde_json::from_value(search_results)?;
             results
         }
@@ -301,11 +303,9 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
 
     let first = results.results[0].clone();
 
-    let mut path = get_script_dir(&item.name, item.year, item.season_episode);
+    if let Some(poster_path) = first.poster_path.clone() {
+        let mut path = get_script_dir(&item.name, item.year, item.season_episode);
 
-    match item.kind {
-        MediaType::Movie => {}
-        MediaType::Show(_) => path = path.parent().unwrap().to_path_buf(),
     }
 
     path = path.join("poster.png");
