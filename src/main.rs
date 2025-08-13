@@ -31,17 +31,25 @@ struct MovieDBResponse {
 #[derive(Debug, Clone, Deserialize)]
 struct Show {
     adult: bool,
-    backdrop_path: String,
-    first_air_date: String,
-    genre_ids: Vec<u32>,
+    #[serde(default)]
+    backdrop_path: Option<String>,
+    #[serde(default)]
+    first_air_date: Option<String>,
+    genre_ids: Option<Vec<u32>>,
     id: u32,
-    name: String,
-    origin_country: Vec<String>,
-    original_language: String,
-    original_name: String,
-    overview: String,
+    #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
+    origin_country: Option<Vec<String>>,
+    #[serde(default)]
+    original_language: Option<String>,
+    #[serde(default)]
+    original_name: Option<String>,
+    #[serde(default)]
+    overview: Option<String>,
     popularity: f64,
-    poster_path: String,
+    #[serde(default)]
+    poster_path: Option<String>,
     vote_average: f64,
     vote_count: u32,
 }
