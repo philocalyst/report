@@ -200,6 +200,7 @@ enum MediaType {
 #[derive(Serialize, Deserialize)]
 pub struct Script {
     report: Vec<SchemaReponse>,
+    summary: String,
     genres: Vec<u32>,
     season_episode: Option<(u32, u32)>,
     year: Option<u32>,
@@ -210,7 +211,7 @@ pub struct Script {
 const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
-const LIMIT: u32 = 0;
+const LIMIT: u32 = 3000;
 
 // External types/functions assumed to exist in your codebase
 // query_for_triggers(client, &prompt) -> eyre::Result<ResponseLike>
@@ -306,16 +307,23 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
     if let Some(poster_path) = first.poster_path.clone() {
         let mut path = get_script_dir(&item.name, item.year, item.season_episode);
 
+        match item.kind {
+            MediaType::Movie => {}
+            MediaType::Show(_) => path = path.parent().unwrap().to_path_buf(),
+        }
+
+        path = path.join("poster.png");
+
+        download_poster(&poster_path, "original", &path).await?;
     }
 
-    path = path.join("poster.png");
-
-    download_poster(&first.poster_path, "original", &path).await?;
+    std::thread::sleep(Duration::from_secs(30));
 
     Ok(Script {
-        report: vec![],
+        report: response,
+        summary: first.overview.clone().unwrap_or_default(),
         name: item.name,
-        genres: first.clone().genre_ids,
+        genres: first.clone().genre_ids.unwrap_or_default(),
         kind: item.kind,
         season_episode: item.season_episode,
         year: item.year,
