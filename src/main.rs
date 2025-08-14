@@ -88,6 +88,19 @@ fn list_files(dir: &Path) -> Result<Vec<PathBuf>, eyre::Error> {
     Ok(files)
 }
 
+fn list_files_pure(dir: &Path) -> Result<Vec<PathBuf>, eyre::Error> {
+    let mut files: Vec<PathBuf> = Vec::new();
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        let path: PathBuf = entry.path();
+        // We don't want to try and extract something from a non-pdf file
+        if path.is_file() && path.extension().unwrap_or(OsStr::new("")) == OsStr::new("toml") {
+            files.push(path);
+        }
+    }
+    Ok(files)
+}
+
 /// Build the schema to run against gemini
 fn build_schema() -> Schema {
     // Build the object properties
@@ -189,7 +202,7 @@ use futures::{Stream, StreamExt, stream};
 use opensubs::{Filters, Language, OrderBy, Response, SearchBy};
 use tokio::{io::AsyncWriteExt, time::timeout};
 
-use crate::questions::PROMPT;
+use crate::questions::{PROMPT, Trigger};
 
 #[derive(Serialize, PartialEq, Debug, Deserialize)]
 enum MediaType {
