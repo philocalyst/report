@@ -1625,7 +1625,7 @@ pub fn to_string_array() -> Vec<String> {
         String::from("CharactersExperienceUnrequitedLove"),
         String::from("CharacterExperiencesFlashbackRelatedToTrauma"),
         String::from("CharacterExpressSymptomsOfPtsd"),
-        String::from("IsThereADepictionOfCharacterGrievingALoss"),
+        String::from("DepictionOfCharacterGrievingALoss"),
         String::from("MagicalAbilitiesOrSpellsAppear"),
         String::from("MythologicalCreaturesAppear"),
         String::from("InstancesOfUnexplainedPhenomena"),
