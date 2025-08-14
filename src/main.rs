@@ -71,6 +71,7 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
     pin::Pin,
+    str::FromStr,
     time::Duration,
 };
 
@@ -268,7 +269,37 @@ pub async fn run() -> Result<Pin<Box<dyn Stream<Item = Prepared> + Send>>> {
     Ok(Box::pin(prepared_stream))
 }
 
+fn should_process(path: &PathBuf, item: &Prepared) -> eyre::Result<bool> {
+    if path.exists() {
+        if let Some((_, season_episode)) = item.season_episode {
+            // This is a show
+            let files = list_files_pure(path)?;
+            println!("{}", season_episode.to_string());
+            let already_exists = files.iter().any(|file_path| {
+                file_path
+                    .components()
+                    .last()
+                    .unwrap()
+                    .as_os_str()
+                    .to_str()
+                    .unwrap()
+                    .contains(&season_episode.to_string())
+            });
+
+            if already_exists {
+                return Ok(false);
+            }
+        } else {
+            // This is a movie
+            return Ok(false);
+        }
+    }
+
+    Ok(true)
+}
+
 pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> Result<Script> {
+    let mut path = get_script_dir(&item.name, item.year, item.season_episode);
     let prompt = format!(
         "Analyze this script for each of these content warnings{:?}. For each ContentWarning \
          type, determine if it occurs and provide context, regardless if \
@@ -278,6 +309,10 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         item.document_text,
         PROMPT
     );
+
+    if !should_process(&path, &item)? {
+        return Err(eyre!("item already exists"));
+    }
 
     info!("Querying gemini for {}", item.name);
     let response = client.send_message(&prompt).await?;
@@ -332,8 +367,6 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
     let first = results.results[0].clone();
 
     if let Some(poster_path) = first.poster_path.clone() {
-        let mut path = get_script_dir(&item.name, item.year, item.season_episode);
-
         match item.kind {
             MediaType::Movie => {}
             MediaType::Show(_) => path = path.parent().unwrap().to_path_buf(),
