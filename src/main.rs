@@ -293,7 +293,21 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         .collect::<Vec<String>>()
         .join("");
 
-    let response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
+    let mut response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
+
+    response.iter_mut().for_each(|schema| {
+        let trigger = &schema.trigger;
+
+        let enum_trigger = match Trigger::from_str(trigger) {
+            Ok(num) => num,
+            Err(err) => {
+                println!("{trigger}");
+                return err;
+            }
+        };
+
+        schema.trigger = String::from(enum_trigger.to_question().content);
+    });
 
     let search = Search::new();
     let mut options = HashMap::new();
