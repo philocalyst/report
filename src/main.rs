@@ -67,7 +67,7 @@ use std::{
     env::current_dir,
     error::Error,
     ffi::OsStr,
-    fs::{File, copy},
+    fs::{self, File, copy},
     io::Write,
     path::{Path, PathBuf},
     pin::Pin,
@@ -225,7 +225,7 @@ pub struct Script {
 const SCRIPT_DIRECTORY: &str = "/home/miles/yep/downloads";
 
 // Keep original semantics: LIMIT = 0 -> process 1 file; else process LIMIT + 1 files
-const LIMIT: u32 = 3000;
+const LIMIT: u32 = 100;
 
 // External types/functions assumed to exist in your codebase
 // query_for_triggers(client, &prompt) -> eyre::Result<ResponseLike>
@@ -290,6 +290,13 @@ fn should_process(path: &PathBuf, item: &Prepared) -> eyre::Result<bool> {
                 return Ok(false);
             }
         } else {
+            let paths = list_files_pure(path)?;
+
+            // This would be the subtitle, so continue
+            if paths.len() == 1 {
+                println!("{path:?}");
+                return Ok(true);
+            }
             // This is a movie
             return Ok(false);
         }
@@ -328,6 +335,7 @@ pub async fn process_prepared_item(client: &mut Chat<Text>, item: Prepared) -> R
         .collect::<Vec<String>>()
         .join("");
 
+    println!("{model_feedback}");
     let mut response: Vec<SchemaReponse> = serde_json::from_str(&model_feedback)?;
 
     response.iter_mut().for_each(|schema| {
@@ -415,6 +423,11 @@ async fn download_poster(
     // Ensure success
     if !response.status().is_success() {
         return Err(eyre!("Failed to download: {}", response.status()).into());
+    }
+
+    // Make sure the whole path is there first
+    if let Some(parent) = output_path.parent() {
+        std::fs::create_dir_all(parent).ok();
     }
 
     // Create file to save image
